@@ -173,7 +173,7 @@ VERDICT positive-control-failed emitted:0
   "version": "1.0.0",
   "supportedInterfaces": [
     {
-      "url": "https://github.com/wetware-hq/catalog/blob/main/tmp/record-egfr-calibration.md",
+      "url": "https://github.com/wetwareorg/catalog/blob/main/tmp/record-egfr-calibration.md",
       "protocolBinding": "HTTP+JSON",
       "protocolVersion": "1.0"
     }
@@ -213,7 +213,7 @@ Thatcher, N. et al. (2015) ‘Necitumumab plus gemcitabine and cisplatin versus 
 
 UniProt (no date) ‘P00533 · EGFR_HUMAN’. Available at: https://www.uniprot.org/uniprotkb/P00533/entry (Accessed: 4 November 2026).
 
-wetware-hq (2026) ‘catalog’, commit 4108e940ee5f8c8aad7d8e1ae173bbe166c718cb. Available at: https://github.com/wetware-hq/catalog/commit/4108e940ee5f8c8aad7d8e1ae173bbe166c718cb (Accessed: 4 November 2026).
+wetwareorg (2026) ‘catalog’, commit 4108e940ee5f8c8aad7d8e1ae173bbe166c718cb. Available at: https://github.com/wetwareorg/catalog/commit/4108e940ee5f8c8aad7d8e1ae173bbe166c718cb (Accessed: 4 November 2026).
 
 ## Falsification
 

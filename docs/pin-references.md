@@ -1,6 +1,6 @@
 # `pin-references` — pinned reference table
 
-`type: resource.reference` · Repo: `wetware-hq/catalog` · Compiled 30 Oct 2026 (Australia/Sydney).
+`type: resource.reference` · Repo: `wetwareorg/catalog` · Compiled 30 Oct 2026 (Australia/Sydney).
 
 Pin external artifacts, extraction procedures, claim-level read status, and known contradictions so an agent can reproduce what a source supports. Resolution alone never counts as reading.
 
