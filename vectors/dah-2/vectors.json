@@ -79,6 +79,64 @@
       "case": "empty_targets",
       "targets": [],
       "code": "empty_targets"
+    },
+    {
+      "case": "cycle_two_hyperedges",
+      "edges": [
+        [
+          "a@0",
+          "b@1"
+        ],
+        [
+          "b@1",
+          "a@0"
+        ]
+      ],
+      "code": "rank_violation"
     }
-  ]
+  ],
+  "hyperedge_many_to_many": {
+    "vertices": [
+      {
+        "id": "hyper:s0",
+        "rank": 0,
+        "payload_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "vid": "3f705ce13f99d98eb8ca4429b3137c5f10fd601d65c82d1971d91f32b5f9863c"
+      },
+      {
+        "id": "hyper:s1",
+        "rank": 0,
+        "payload_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "vid": "790cabbc3a9ee0aa499ecc17e46541686bac1fd5630210e4065db21160bda76f"
+      },
+      {
+        "id": "hyper:t0",
+        "rank": 1,
+        "payload_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "vid": "b96066a844b5c70a4ebe60a1256314bd54bf63ee02ccb29a3dad6f4dbae20067"
+      },
+      {
+        "id": "hyper:t1",
+        "rank": 1,
+        "payload_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "vid": "c2caf9b58bc4e542ec1e4808d26939e20040dbc66b9c74d105d4f49527c060d1"
+      }
+    ],
+    "label": "binds",
+    "sources": [
+      "3f705ce13f99d98eb8ca4429b3137c5f10fd601d65c82d1971d91f32b5f9863c",
+      "790cabbc3a9ee0aa499ecc17e46541686bac1fd5630210e4065db21160bda76f"
+    ],
+    "targets": [
+      "b96066a844b5c70a4ebe60a1256314bd54bf63ee02ccb29a3dad6f4dbae20067",
+      "c2caf9b58bc4e542ec1e4808d26939e20040dbc66b9c74d105d4f49527c060d1"
+    ],
+    "proof_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "eid": "3d79cef8e549f344df5030b9d286f6d52befda4c9fed09a601f94e73b42a0013",
+    "root": "a6b5198c492aaffa63a0415220be9685b347faf61aff76337e3658e1883feec6",
+    "not_pairwise": {
+      "note": "one 2x2 hyperedge is not the four binary edges s_i->t_j",
+      "pairwise_root": "859a5aaac89fc7f2aa3bba472e61510a6874ba7e20530374a43647b7618b7659"
+    }
+  }
 }

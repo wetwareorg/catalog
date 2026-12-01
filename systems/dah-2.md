@@ -53,6 +53,16 @@ vectors = "vectors/dah-2/vectors.json"
 - Never hash permutation-invariant summaries (`O_prof`-saturated) as cryptographic commitments (`arXiv:2606.27139` Prop 4.7).
 - Do not hardcode `CRITIC_VKEY` values while Generator workloads are `WAIT`; `vectors/dah-2/vkeys.json` remains empty until the compiled ELF is pinned.
 
+## Definition
+
+**DAH = directed acyclic hypergraph.** A DAH is `H = (V, E)` where every hyperedge is `e = (S_e → T_e, λ, π)` with tail set `S_e ⊆ V` and head set `T_e ⊆ V`, `|S_e| ≥ 1`, `|T_e| ≥ 1`. It is:
+
+- **directed**: `S_e` and `T_e` are ordered roles; `S → T ≠ T → S`.
+- **hyper**: one hyperedge joins sets, not pairs; a `2 → 2` hyperedge is one `eid`, never four binary edges (vector `hyperedge_many_to_many`).
+- **acyclic**: no directed hyperpath `v₀ ∈ S_{e₁}, v₁ ∈ T_{e₁} ∩ S_{e₂}, …, v_k ∈ T_{e_k}` returns to `v₀`. Guaranteed by D1: `rank` strictly rises along every hyperedge, so any hyperpath strictly raises rank and cannot close.
+
+A graph (`|S_e| = |T_e| = 1`) and a tree (`%og/1`) are special cases.
+
 ## Algorithm
 
 ### 0. Algebraic Environment (`T(Galois…Shannon…Wolfram)`)
@@ -88,7 +98,7 @@ dah_root(V, E) = SHA256("og-dah-root/1\0" || lp_list32(sv) || lp_list32(se))
 ### 2. Invariants & Refusal Codes
 
 - **D1 (`rank_violation`)**: Every hyperedge `e` must satisfy `rank(s) < rank(t)` for all `s ∈ sources`, `t ∈ targets`. Because `rank` is hashed into `vid`, strict rank monotonicity makes acyclicity closed under `⊔`.
-- **D2 (`empty_targets`)**: `targets` must be non-empty.
+- **D2 (`empty_targets` / `empty_sources`)**: `sources` and `targets` must each be non-empty.
 - **D3 (`unknown_vertex`)**: Every `s ∈ sources` and `t ∈ targets` must exist in `V`.
 - **D4 (`unsorted_or_dup`)**: `sources` and `targets` must each be strictly ascending by raw 32-byte value (no duplicates).
 - **D5 (`root_mismatch` / `bad_version` / `invalid_vkey` / `invalid_proof`)**: Version must be `2`; `prev_root`, `delta_root`, and `next_root` must match recomputed `dah_root`s; `vkey` must appear in the active allowlist.
@@ -136,6 +146,8 @@ Public values committed by the SP1 Critic guest and sliced directly in Solidity 
 | Permute `"ab"` to `"ba"` at rank 0 | `ab_root != ba_root` (not `O_prof`-saturated) |
 | Set `rank(source) >= rank(target)` | D1 refuses with `rank_violation` |
 | Pass empty `targets` | D2 refuses with `empty_targets` |
+| Add `b → a` beside `a → b` | D1 refuses the second hyperedge with `rank_violation` (cycle) |
+| Split one `2 → 2` hyperedge into four binary edges | `root` changes from `a6b5198c…` to `859a5aaa…` |
 | Drop length prefix or domain tag | `vid`/`eid`/`dah_root` diverge from `vectors/dah-2/vectors.json` |
 
 ## Licence
