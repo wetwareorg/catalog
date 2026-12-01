@@ -122,7 +122,7 @@ Public values committed by the SP1 Critic guest and sliced directly in Solidity 
 
 - `bottom_root`: `d5f6fab4aca71bb31d7b24f08f7a97ae204acc8a9248b030a646af2a416d329f`
 - `prev_root` (`{hgnc:3236, ensembl:ENSG00000146648}`, `{same-as}`): `18e3b9b712bd8d90c353a413a57827c09080f24ab880b1d153a8644da8598801`
-- `delta_root` (`+ uniprot:P00533`, `{supports}`): `ceb1a9319466751727c3ec27a80a7c2f93f1d89c94c2097bc058640de5cd72f0`
+- `delta_root` (`{hgnc:3236, ensembl:ENSG00000146648, uniprot:P00533}`, `{supports}`): `ceb1a9319466751727c3ec27a80a7c2f93f1d89c94c2097bc058640de5cd72f0`
 - `next_root` (`G₁ ⊔ Δ = Δ ⊔ G₁`): `4a441742e099408526f30bc3ee9cd057996a066616b9936c72725db90f7720c2`
 - `ox_sha256` (112-byte `O(x)`): `432fd071f70da21b6e2237843b2266da4a9abb5d4b0c0858898df0396622b236`
 - `O_prof` non-saturation (`"ab"` vs `"ba"`, rank 0):
