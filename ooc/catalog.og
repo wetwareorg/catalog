@@ -1,12 +1,12 @@
 ::meta
 title: Catalog traversal index
-version: 1
-updated: 2026-11-09
+version: 2
+updated: 2026-12-01
 domain: catalog|orchestration
 scope: all
 catalogue-version: 2
 governs: docs/follow-agent-contract.md
-checksum: sha256:8f129861c3fcbcc845f3d59620c5c528144eb9e4cad1209e87f0ccce9abb5f06
+checksum: sha256:6508745f89ff59bcb32064126bae7e51ff7208131f15304421f3d055a24566d8
 ::end
 
 ::schema
@@ -26,7 +26,7 @@ propose | route | all | 0.97 | propose, intake, proposals, pmid, triple
 falsify | route | all | 0.99 | falsify, attack, predicate, survivor, swarm
 organize | route | all | 0.95 | organize, template, swarm, test-time
 router | route | all | 0.99 | navigate, route, initialization, minimum-read
-traces | route | all | 0.95 | trace, act, merkle, halt, seal, og-root
+traces | route | all | 0.95 | trace, act, merkle, halt, seal, og-root, dah-2
 design | route | all | 0.95 | design, campaign, epitope, calibrate, bench, sink
 oracle-open | assertion | all | 1.00 | predicate-16, not-discharged, paper
 oracle-admit | assertion | orchestrator | 1.00 | human, admission, study-type, graph.json
@@ -227,5 +227,6 @@ Open docs/read-repository.md. Stop at the first sufficient row.
 2026-11-09|added|node [router]|initialization route
 2026-11-09|updated|node [traces]|seal stage for the context-tree root
 2026-11-09|added|node [organize]|organization template route
+2026-12-01|updated|node [traces]|dah-2 join-semilattice::DAH spec and golden vectors (WET-162)
 ::end
 ::end

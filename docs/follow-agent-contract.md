@@ -973,6 +973,7 @@ Those Wikidata items and arXiv definitions remain distinct from `agent.skill`, `
 | [`systems/use-bench.md`](../systems/use-bench.md) | a run-scoped append-only commons where a campaign's workers read and write partial work concurrently | its own `.bench` store only; never `graph.json`, never `proposals.json` |
 | [`systems/record-traces.md`](../systems/record-traces.md) | the act log of one `fleet.campaign` run, its Merkle tree, and the typed lifecycle archive | `.trace`, `.jsonl`, and `.sql` stores outside this repository; never `graph.json`, `proposals.json`, or `.bench` |
 | [`systems/seal-og.md`](../systems/seal-og.md) | one context tree sealed to one Merkle root | its own `og.root` file only, outside this repository; never `graph.json`, never `proposals.json`, never `.bench`, never `.trace` |
+| [`systems/dah-2.md`](../systems/dah-2.md) | canonical `join-semilattice::DAH` (`%og-dah/1`), 112-byte `O(x)` codec, golden vectors, and `CRITIC_VKEY` registry | no catalogue mutation; read-only specification and `vectors/dah-2/` fixtures |
 | [`systems/run-campaign.md`](../systems/run-campaign.md) | one campaign's scientific manifest, calibration, and handoff to the typed organization | no scientific file in this repository; executors append run stores outside it |
 
 - A system is not a skill and is not listed in §10. It originates nothing and admits nothing: §4 is untouched by anything written to a scratchpad or an act log, and a record in a `.bench` or `.trace` store is not a claim this file recognises.
@@ -981,7 +982,7 @@ Those Wikidata items and arXiv definitions remain distinct from `agent.skill`, `
 - The trace records acts, not evidence. The record has no tier, no study type, and no score. A `.trace` file is not a proposal and is not a bench. It is discarded with the run. The specification is `systems/record-traces.md`. That file also ramifies each structure DAG into one Merkle tree. The runtime falsifier decides it from that file and does not keep a second carrier list. That decision is pure and does not discharge §8.16.
 - The context seal commits one tree to one Merkle root. The root file is written outside this repository. It is not a bench store, not a trace store, and not ciphertext. The specification is `systems/seal-og.md`.
 - The rows of this table and the files `systems/*.md` are in bijection. That bijection is extension predicate E4. It is not a §8 predicate and it does not renumber them.
-- Four systems, named here exactly. A specification not listed in this section is not part of this contract.
+- Five systems, named here exactly. A specification not listed in this section is not part of this contract.
 
 ## Citations
 

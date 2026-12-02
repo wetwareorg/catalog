@@ -1,12 +1,12 @@
 ::meta
 title: Traces route
-version: 1
-updated: 2026-11-09
+version: 2
+updated: 2026-12-01
 domain: catalog|trace|merkle
 scope: all
 catalogue-version: 2
 governs: docs/follow-agent-contract.md
-checksum: sha256:b798d43e46642e2a49aae784bd70bc0d2848e4d203590d8f253c146f285ed101
+checksum: sha256:90d38fde4fdc8f70c71badc7f8ff93b47d4cee2af21f0597be6a3308266dbabf
 ::end
 
 ::schema
@@ -22,6 +22,7 @@ minimum | stage | all | 0.95 | trace, core, worker, result, partial
 contract | stage | all | 1.00 | run, skill, oracle, fleet
 record-traces | stage | all | 0.95 | act, parent, hash, merkle, R1-R10
 seal | stage | all | 0.95 | og-root, merkle, context-tree, web3, rulebook
+dah-2 | stage | all | 0.99 | join-semilattice, dah, og-dah, observer, ox, sp1, vkey
 stop | assertion | all | 1.00 | endpoint, halt, sufficient
 __changelog | meta | all | 1.00 | changes, version
 ::end
@@ -100,6 +101,22 @@ The root is a commitment. It is not ciphertext and it admits no catalogue row.
 ::end
 ::edges
 ->[:requires] systems/seal-og.md
+->[:precedes] dah-2
+->[:precedes] stop
+::end
+::end
+
+::node [id=dah-2 type=stage confidence=0.99 scope=all updated=2026-12-01]
+::dense
+join-semilattice|dah|og-dah-1|ox-112b|sp1-rv32im|vkey-registry|WET-162
+::end
+::full
+Canonical join-semilattice::DAH schema, %og-dah/1 commitment, 112-byte O(x) codec, golden vectors, and CRITIC_VKEY registry. Endpoint is systems/dah-2.md.
+::end
+::edges
+->[:requires] systems/dah-2.md
+->[:requires] vectors/dah-2/vectors.json
+->[:requires] vectors/dah-2/vkeys.json
 ->[:precedes] stop
 ::end
 ::end
@@ -120,5 +137,6 @@ on-fail: ->[:escalate] minimum
 ::changelog
 2026-11-09|added|node [minimum]|traces route
 2026-11-09|added|node [seal]|context tree Merkle root
+2026-12-01|added|node [dah-2]|join-semilattice::DAH schema, %og-dah/1 vectors, and CRITIC_VKEY registry (WET-162)
 ::end
 ::end
