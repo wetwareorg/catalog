@@ -22,6 +22,7 @@ from port1 import (
     replay_cut,
     sha256,
 )
+import netmap1
 import web1
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -478,11 +479,60 @@ def port_vectors() -> dict:
     }
 
 
+def netmap_vectors() -> dict:
+    doc = {
+        "format": "netmap/1",
+        "mirrors": [
+            {"id": "origin-primary", "url": "https://getwetware.xyz/msg", "tier": "direct"},
+            {"id": "peer-lab-a", "url": "https://lab-a.example/msg", "tier": "peer"},
+            {"id": "blind-relay-1", "url": "https://relay-1.example/msg", "tier": "blind"},
+        ],
+        "relays": [
+            {"id": "peer-lab-a", "url": "https://lab-a.example/msg", "tier": "peer"},
+            {"id": "blind-relay-1", "url": "https://relay-1.example/msg", "tier": "blind"},
+        ],
+        "via_groups": {
+            "primary": ["origin-primary"],
+            "independent": ["peer-lab-a", "blind-relay-1"],
+        },
+        "candidate_pins": [_hex(sha256(web1.LUMA_WEB1))],
+    }
+    projected = netmap1.project_netmap(doc, {"peer-lab-a", "blind-relay-1"})
+    a, b, c = {"want", "append"}, {"append", "port"}, {"append", "port", "reconcile"}
+    refusals = [
+        {
+            "case": "forbidden_oidc",
+            **_refusal("forbidden_field", lambda: netmap1.validate_netmap({**doc, "oidc": "user@example.com"})),
+        },
+        {
+            "case": "forbidden_deny",
+            **_refusal("forbidden_field", lambda: netmap1.validate_netmap({**doc, "deny": ["append"]})),
+        },
+        {
+            "case": "empty_projection",
+            **_refusal("empty_projection", lambda: netmap1.project_netmap(doc, set())),
+        },
+    ]
+    return {
+        "format": "netmap/1",
+        "netmap": doc,
+        "netmap_id": _hex(netmap1.netmap_id(doc)),
+        "projected_offline": projected,
+        "projected_offline_id": _hex(netmap1.netmap_id(projected)),
+        "distributive_law": netmap1.grant_meet(netmap1.grant_join(a, b), c)
+        == netmap1.grant_join(netmap1.grant_meet(a, c), netmap1.grant_meet(b, c)),
+        "via_admits_both": netmap1.admits_via(doc["via_groups"], ["origin-primary", "peer-lab-a"]),
+        "via_refuses_single": netmap1.admits_via(doc["via_groups"], ["origin-primary"]),
+        "refusals": refusals,
+    }
+
+
 def render_all() -> dict[Path, bytes]:
     datasets = {
         "git-1": git_vectors(),
         "bit-1": bit_vectors(),
         "port-1": port_vectors(),
+        "netmap-1": netmap_vectors(),
     }
     return {
         ROOT / "vectors" / name / "vectors.json": (

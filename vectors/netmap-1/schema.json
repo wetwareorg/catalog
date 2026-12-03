@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "netmap/1 key-free mirror, blind-relay, and via-group descriptor",
+  "type": "object",
+  "required": ["format", "mirrors", "relays", "via_groups", "candidate_pins"],
+  "properties": {
+    "format": { "const": "netmap/1" },
+    "mirrors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/mirror" }
+    },
+    "relays": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relay" }
+    },
+    "via_groups": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.:/-]{0,63}$" }
+      }
+    },
+    "candidate_pins": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 64,
+        "maxLength": 64,
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "mirror": {
+      "type": "object",
+      "required": ["id", "url", "tier"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.:/-]{0,63}$" },
+        "url": { "type": "string", "pattern": "^https?://[^\\s]+$" },
+        "tier": { "enum": ["direct", "peer", "blind"] }
+      },
+      "additionalProperties": false
+    },
+    "relay": {
+      "type": "object",
+      "required": ["id", "url", "tier"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_.:/-]{0,63}$" },
+        "url": { "type": "string", "pattern": "^(?:https?|wss?)://[^\\s]+$" },
+        "tier": { "enum": ["peer", "blind"] }
+      },
+      "additionalProperties": false
+    }
+  }
+}
