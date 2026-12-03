@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bit/1 wire stamp",
+  "type": "object",
+  "required": ["scope", "payload", "challenge", "counter", "bits"],
+  "properties": {
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9_.:/-]{1,64}(?![\\s\\S])$"
+    },
+    "payload": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "challenge": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "counter": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
+    "bits": { "type": "integer", "minimum": 0, "maximum": 255 }
+  },
+  "additionalProperties": false
+}

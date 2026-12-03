@@ -42,6 +42,7 @@ index = "ooc/catalog.og"
 | falsify | contract → [`falsify`](falsify.md) |
 | traces | contract → [`traces`](../systems/record-traces.md) |
 | dah-2 | contract → [`seal`](../systems/seal-og.md) → [`dah-2`](../systems/dah-2.md) |
+| git/bit/port | contract → [`git-1`](../systems/git-1.md) → [`bit-1`](../systems/bit-1.md) → [`port-1`](../systems/port-1.md) |
 | organize agents | contract → [`falsify`](falsify.md); expand `template:*` |
 
 Stop at the first sufficient row. Design continues to the sink. Index: `ooc/catalog.og`.
