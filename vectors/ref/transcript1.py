@@ -66,6 +66,8 @@ def graph_json(graph: git1.Graph) -> dict[str, Any]:
 def graph_from_json(value: object) -> git1.Graph:
     if not isinstance(value, dict) or set(value) != {"vertices", "edges"}:
         raise ValueError("bad_surface")
+    if not isinstance(value["vertices"], list) or not isinstance(value["edges"], list):
+        raise ValueError("bad_surface")
     vertices: list[git1.Vertex] = []
     for item in value["vertices"]:
         if not isinstance(item, dict) or set(item) != {"id", "rank", "payload", "vid"}:
@@ -210,7 +212,7 @@ def audit(value: object, *, require_canonical: bool = False, raw: bytes | None =
                 states[mirror] = joined
             else:
                 claimed = event.get("code")
-                if actual != claimed:
+                if actual is None or actual != claimed:
                     raise AuditError(index, actual or "bad_stamp")
             seen.add(challenge)
         elif kind == "sync":

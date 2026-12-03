@@ -240,8 +240,33 @@ def edgeShapeCode (edge : GitEdge) : Option String :=
 def tupleEqual (left right : GitVertex) : Bool :=
   left.id == right.id && left.rank == right.rank && left.payload == right.payload
 
+def edgeTupleEqual (left right : GitEdge) : Bool :=
+  left.label == right.label && left.src == right.src
+    && left.tgt == right.tgt && left.proof == right.proof
+
+def dedupVertices (vertices : List GitVertex) : List GitVertex :=
+  vertices.foldl (fun acc v =>
+    if acc.any (fun existing => tupleEqual existing v) then acc else acc ++ [v]) []
+
+def dedupEdges (edges : List GitEdge) : List GitEdge :=
+  edges.foldl (fun acc e =>
+    if acc.any (fun existing => edgeTupleEqual existing e) then acc else acc ++ [e]) []
+
 def keyFor (vertex : GitVertex) (constantCollision : Bool) : Bytes :=
   if constantCollision then List.replicate 32 204 else gitVid vertex
+
+def edgeKeyFor (edge : GitEdge) (constantCollision : Bool) : Bytes :=
+  if constantCollision then List.replicate 32 204 else gitEid edge
+
+def sortEdgesByKey (edges : List GitEdge) (constantCollision : Bool) : List GitEdge :=
+  edges.foldl (fun sorted edge =>
+    let key := edgeKeyFor edge constantCollision
+    let rec insert : List GitEdge → List GitEdge
+      | [] => [edge]
+      | current :: tail =>
+          if bytesLE key (edgeKeyFor current constantCollision) then edge :: current :: tail
+          else current :: insert tail
+    insert sorted) []
 
 def validateGraph (graph : GitGraph) (constantCollision : Bool) : Option String := Id.run do
   for vertex in graph.vertices do
@@ -252,16 +277,18 @@ def validateGraph (graph : GitGraph) (constantCollision : Bool) : Option String 
   for edge in graph.edges do
     if let some code := edgeShapeCode edge then return some code
   for edge in graph.edges do
+    for other in graph.edges do
+      if edgeKeyFor edge constantCollision == edgeKeyFor other constantCollision
+          && !edgeTupleEqual edge other then
+        return some "collision"
+  for edge in sortEdgesByKey graph.edges constantCollision do
     for ref in edge.src ++ edge.tgt do
       let vertex := graph.vertices.find? (fun item =>
         keyFor item constantCollision == ref.vid)
-      if vertex.isNone then return some "unknown_vertex"
-  for edge in graph.edges do
-    for ref in edge.src ++ edge.tgt do
-      let vertex := graph.vertices.find? (fun item =>
-        keyFor item constantCollision == ref.vid)
-      if vertex.map GitVertex.rank != some ref.rank then return some "rank_mismatch"
-  for edge in graph.edges do
+      match vertex with
+      | none => return some "unknown_vertex"
+      | some found =>
+          if found.rank != ref.rank then return some "rank_mismatch"
     for source in edge.src do
       for target in edge.tgt do
         if source.rank >= target.rank then return some "rank_violation"
@@ -356,7 +383,9 @@ def bitWork (scope : String) (payload challenge : Bytes) (counter : Nat) : Bytes
       ++ payload ++ challenge ++ be64 counter)
 
 def checkBitStamp (stamp : Json) (minimum : Nat)
-    (known used : List Bytes) : String :=
+    (known used : List Bytes)
+    (expectedScope : Option String := none)
+    (expectedPayload : Option Bytes := none) : String :=
   let scope := stringField stamp "scope"
   let payload := bytesField stamp "payload"
   let challenge := bytesField stamp "challenge"
@@ -364,9 +393,12 @@ def checkBitStamp (stamp : Json) (minimum : Nat)
   let bits := natField stamp "bits"
   match payload, challenge, counter, bits with
   | some payloadBytes, some challengeBytes, some counterValue, some bitsValue =>
-      if !validScope scope || payloadBytes.length != 32 || challengeBytes.length != 32 then
+      if !validScope scope || payloadBytes.length != 32 || challengeBytes.length != 32
+          || counterValue > 18446744073709551615 || bitsValue > 255 then
         "bad_stamp"
       else if bitsValue < minimum then "weak_stamp"
+      else if expectedScope.isSome && expectedScope != some scope then "stamp_mismatch"
+      else if expectedPayload.isSome && expectedPayload != some payloadBytes then "stamp_mismatch"
       else if !known.contains challengeBytes || used.contains challengeBytes then "stale_challenge"
       else if Catalog.Blake3.leadingZeroBits (bitWork scope payloadBytes challengeBytes counterValue) < bitsValue then
         "stamp_mismatch"
@@ -397,9 +429,12 @@ def checkBitVectors (value : Json) : Bool :=
     let minimum := natField input "minimum"
     let known := byteArrayField input "known"
     let used := byteArrayField input "used"
+    let expectedScope := (input.getObjValD "expected_scope").getStr?.toOption
+    let expectedPayload := bytesField input "expected_payload"
     match minimum, known, used with
     | some minimumValue, some knownValues, some usedValues =>
         checkBitStamp (input.getObjValD "stamp") minimumValue knownValues usedValues
+          expectedScope expectedPayload
           == stringField item "code"
     | _, _, _ => false
   stringField value "format" == "bit/1" && mintedOk && refusalsOk

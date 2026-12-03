@@ -108,6 +108,44 @@
         },
         "used": []
       }
+    },
+    {
+      "case": "stamp_mismatch_scope",
+      "code": "stamp_mismatch",
+      "input": {
+        "expected_scope": "edge.other",
+        "known": [
+          "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+        ],
+        "minimum": 0,
+        "stamp": {
+          "bits": 0,
+          "challenge": "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0",
+          "counter": 0,
+          "payload": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "scope": "edge.demo"
+        },
+        "used": []
+      }
+    },
+    {
+      "case": "stamp_mismatch_payload",
+      "code": "stamp_mismatch",
+      "input": {
+        "expected_payload": "0000000000000000000000000000000000000000000000000000000000000000",
+        "known": [
+          "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+        ],
+        "minimum": 0,
+        "stamp": {
+          "bits": 0,
+          "challenge": "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0",
+          "counter": 0,
+          "payload": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "scope": "edge.demo"
+        },
+        "used": []
+      }
     }
   ]
 }

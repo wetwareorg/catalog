@@ -87,4 +87,63 @@ theorem max_idem {size : Nat} (a : Levels size) :
   intro index
   exact Nat.max_self _
 
+def admitsCombine (receiverCombine edgeCombine : Combine) : Bool :=
+  decide (receiverCombine = edgeCombine)
+
+theorem receiver_combine_enforced (receiver edge : Combine) (neq : receiver ≠ edge) :
+    admitsCombine receiver edge = false := by
+  simp [admitsCombine, neq]
+
+def coneFilter {Edge : Type} (inCone : Edge → Bool) (edges : List Edge) : List Edge :=
+  edges.filter inCone
+
+theorem cone_excludes_untrusted {Edge : Type} (inCone : Edge → Bool)
+    (edges : List Edge) (e : Edge) (h : inCone e = false) :
+    e ∉ coneFilter inCone edges := by
+  simp [coneFilter, List.mem_filter, h]
+
+inductive PortRefusal where
+  | unpinned
+  | collision
+  deriving DecidableEq, Repr
+
+/-- Fail-closed trust-cone admission: `max` with no cone refuses `unpinned`;
+any edge whose source head lies outside a configured cone refuses `unpinned`. -/
+def admitsTrustCone {Head : Type} [DecidableEq Head]
+    (combine : Combine) (cone : Option (List Head)) (sources : List Head) :
+    Option PortRefusal :=
+  match cone with
+  | none => if combine == .max then some .unpinned else none
+  | some trusted =>
+      if sources.all (fun src => decide (src ∈ trusted)) then none
+      else some .unpinned
+
+theorem max_without_cone_refuses {Head : Type} [DecidableEq Head] (sources : List Head) :
+    admitsTrustCone .max none sources = some .unpinned := rfl
+
+theorem max_outsider_refuses {Head : Type} [DecidableEq Head]
+    (combine : Combine) (trusted sources : List Head) (outsider : Head)
+    (h_in : outsider ∈ sources) (h_not : outsider ∉ trusted) :
+    admitsTrustCone combine (some trusted) sources = some .unpinned := by
+  have hall : sources.all (fun src => decide (src ∈ trusted)) = false := by
+    rw [List.all_eq_false]
+    exact ⟨outsider, h_in, by simp [h_not]⟩
+  simp [admitsTrustCone, hall]
+
+/-- Collision-checked port edge insertion: unequal edges sharing a portId refuse `collision`. -/
+def insertPortEdge {PortId PortEdge : Type} [DecidableEq PortId] [DecidableEq PortEdge]
+    (portId : PortEdge → PortId) (bag : List (PortId × PortEdge)) (edge : PortEdge) :
+    Except PortRefusal (List (PortId × PortEdge)) :=
+  let key := portId edge
+  match bag.find? (fun entry => decide (entry.1 = key)) with
+  | none => .ok ((key, edge) :: bag)
+  | some (_, existing) =>
+      if existing = edge then .ok bag else .error .collision
+
+theorem port_collision_refuses {PortId PortEdge : Type} [DecidableEq PortId] [DecidableEq PortEdge]
+    (portId : PortEdge → PortId) (e1 e2 : PortEdge)
+    (same_id : portId e1 = portId e2) (diff : e1 ≠ e2) :
+    insertPortEdge portId [(portId e1, e1)] e2 = .error .collision := by
+  simp [insertPortEdge, same_id, diff]
+
 end Catalog.Edge

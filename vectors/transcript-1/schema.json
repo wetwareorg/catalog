@@ -155,6 +155,33 @@
       "required": ["kind", "from", "to", "previous_root", "root"],
       "additionalProperties": false
     },
+    "refuse_edge": {
+      "type": "object",
+      "properties": {
+        "eid": { "$ref": "#/$defs/hex32" },
+        "label": { "type": "string" },
+        "proof": { "$ref": "#/$defs/hex32" },
+        "src": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "tgt": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        }
+      },
+      "required": ["eid", "label", "proof", "src", "tgt"],
+      "additionalProperties": false
+    },
+    "refuse_graph": {
+      "type": "object",
+      "properties": {
+        "vertices": { "type": "array", "items": { "$ref": "#/$defs/vertex" } },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/refuse_edge" } }
+      },
+      "required": ["vertices", "edges"],
+      "additionalProperties": false
+    },
     "refuse": {
       "type": "object",
       "properties": {
@@ -163,13 +190,14 @@
         "code": {
           "enum": [
             "stale_challenge", "weak_stamp", "stamp_mismatch", "bad_stamp",
+            "root_mismatch", "bad_head",
             "rank_violation", "empty_sources", "empty_targets", "unknown_vertex",
             "unsorted_or_dup", "rank_mismatch", "collision"
           ]
         },
         "challenge": { "$ref": "#/$defs/hex32" },
         "stamp": { "$ref": "#/$defs/stamp" },
-        "delta": { "$ref": "#/$defs/graph" },
+        "delta": { "$ref": "#/$defs/refuse_graph" },
         "previous_root": { "$ref": "#/$defs/hex32" },
         "delta_root": { "$ref": "#/$defs/hex32" },
         "root": { "$ref": "#/$defs/hex32" },

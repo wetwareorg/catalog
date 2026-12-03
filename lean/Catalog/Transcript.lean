@@ -108,17 +108,15 @@ def firstShapeCode (graph : GitGraph) : Option String :=
     | some code => some code
     | none => edgeShapeCode edge) none
 
+def joinedGraph (left delta : GitGraph) : GitGraph :=
+  { vertices := dedupVertices (left.vertices ++ delta.vertices)
+    edges := dedupEdges (left.edges ++ delta.edges) }
+
 def joinCode (left delta : GitGraph) : Option String :=
   match firstShapeCode left, firstShapeCode delta with
   | some code, _ => some code
   | none, some code => some code
-  | none, none => validateGraph
-      { vertices := left.vertices ++ delta.vertices
-        edges := left.edges ++ delta.edges } false
-
-def joinedGraph (left delta : GitGraph) : GitGraph :=
-  { vertices := left.vertices ++ delta.vertices
-    edges := left.edges ++ delta.edges }
+  | none, none => validateGraph (joinedGraph left delta) false
 
 def maxRank (graph : GitGraph) : Nat :=
   (graph.vertices.map GitVertex.rank).foldl Nat.max 0

@@ -1,4 +1,4 @@
-"""Deterministically generate git/1, bit/1, and port1 golden vectors."""
+"""Deterministically generate git/1, bit/1, port1, and netmap/1 golden vectors."""
 
 from __future__ import annotations
 
@@ -10,7 +10,20 @@ from blake3 import blake3
 
 from bit1 import leading_zero_bits, mint, verify, work
 from git1 import Edge as GitEdge
-from git1 import Graph, Ref, Vertex, b3 as git_b3, join, join_validated, root, step, trie, validate
+from git1 import (
+    Graph,
+    Ref,
+    Vertex,
+    b3 as git_b3,
+    join,
+    join_validated,
+    prove,
+    root,
+    step,
+    trie,
+    validate,
+    verify_proof,
+)
 from port1 import (
     COMBINE_CAT,
     COMBINE_ID,
@@ -21,9 +34,12 @@ from port1 import (
     join_cut,
     join_edges,
     make_edge,
+    replay_cut,
     sha256,
 )
+import netmap1
 import transcript1
+import web1
 
 ROOT = Path(__file__).resolve().parents[2]
 BLAKE3_LENGTHS = (
@@ -129,6 +145,11 @@ def git_vectors() -> dict:
     d1_vertices = (Vertex("rank:a", 1, bytes.fromhex("a1" * 32)), Vertex("rank:b", 1, bytes.fromhex("b1" * 32)))
     d1_refs = tuple(Ref(vertex.vid(), vertex.rank) for vertex in d1_vertices)
     collision_digest = lambda _data: bytes.fromhex("cc" * 32)
+    edge_collision_digest = (
+        lambda data: bytes.fromhex("ee" * 32) if data.startswith(b"git-e/1\0") else git_b3(data)
+    )
+    colliding_edge_a = GitEdge("supports", (refs[0],), (refs[1],), zero)
+    colliding_edge_b = GitEdge("refutes", (refs[0],), (refs[1],), zero)
 
     refusal_vectors = [
         {
@@ -210,6 +231,17 @@ def git_vectors() -> dict:
                 collision_digest,
             ),
         },
+        {
+            "case": "D6_edge_collision",
+            **_refusal(
+                "collision",
+                lambda: join_validated(
+                    Graph(tuple(vertices[:2]), (colliding_edge_a,)),
+                    Graph((), (colliding_edge_b,)),
+                    edge_collision_digest,
+                ),
+            ),
+        },
     ]
     refusal_inputs = {
         "rank_violation": Graph(d1_vertices, (GitEdge("equal", (d1_refs[0],), (d1_refs[1],), zero),)),
@@ -220,6 +252,11 @@ def git_vectors() -> dict:
         "rank_mismatch": Graph(tuple(vertices[:2]), (GitEdge("wrong-rank", (refs[0],), (Ref(refs[1].vid, 7),), zero),)),
         "collision": Graph((vertices[0], Vertex("collision:other", 9, bytes.fromhex("99" * 32))), ()),
     }
+
+    all_vids = [ref.vid for ref in refs]
+    v_trie_root = trie(all_vids)
+    sample_proof = prove(all_vids, refs[2].vid)
+    assert sample_proof is not None and verify_proof(refs[2].vid, sample_proof, v_trie_root)
 
     return {
         "format": "git/1",
@@ -246,6 +283,11 @@ def git_vectors() -> dict:
             {"key_count": count, "root": _hex(trie(ref.vid for ref in refs[:count]))}
             for count in (0, 1, 2, 5)
         ],
+        "trie_proof": {
+            "key": _hex(refs[2].vid),
+            "root": _hex(v_trie_root),
+            "steps": [{"side": side, "sibling": _hex(sibling)} for side, sibling in sample_proof],
+        },
         "root": _hex(root(full)),
         "step": {
             "length": len(step_bytes),
@@ -329,6 +371,38 @@ def bit_vectors() -> dict:
                 lambda: verify(stale_stamp, 0, {challenge}, set()),
             ),
         },
+        {
+            "case": "stamp_mismatch_scope",
+            "input": {
+                "stamp": minted[0],
+                "minimum": 0,
+                "known": [_hex(challenge)],
+                "used": [],
+                "expected_scope": "edge.other",
+            },
+            **_refusal(
+                "stamp_mismatch",
+                lambda: verify(
+                    minted[0], 0, {challenge}, set(), expected_scope="edge.other"
+                ),
+            ),
+        },
+        {
+            "case": "stamp_mismatch_payload",
+            "input": {
+                "stamp": minted[0],
+                "minimum": 0,
+                "known": [_hex(challenge)],
+                "used": [],
+                "expected_payload": _hex(bytes(32)),
+            },
+            **_refusal(
+                "stamp_mismatch",
+                lambda: verify(
+                    minted[0], 0, {challenge}, set(), expected_payload=bytes(32)
+                ),
+            ),
+        },
     ]
     return {
         "format": "bit/1",
@@ -343,12 +417,17 @@ def bit_vectors() -> dict:
 
 
 def port_vectors() -> dict:
-    pin_blob = b"receiver-pinned opaque .web"
+    pin_blob = web1.LUMA_WEB1
     iface = sha256(pin_blob)
     pin = {iface: pin_blob}
+    # Two 2-pixel RGB rows per mode; Q30 exact_forward computes the 2-byte luma output.
+    src_rows = {
+        "cat": (bytes([10, 20, 30, 200, 150, 100]), bytes([250, 10, 40, 50, 220, 180])),
+        "max": (bytes([10, 20, 30, 240, 220, 200]), bytes([240, 220, 200, 10, 20, 30])),
+    }
     levels = {
-        "cat": (bytes.fromhex("0102"), bytes.fromhex("0304")),
-        "max": (bytes.fromhex("01ff"), bytes.fromhex("0203")),
+        mode: tuple(web1.apply_stage(pin_blob, row) for row in rows)
+        for mode, rows in src_rows.items()
     }
     cat_edges = [
         make_edge(bytes.fromhex("11" * 32), iface, COMBINE_CAT, row)
@@ -360,14 +439,34 @@ def port_vectors() -> dict:
     ]
     cat_levels = {edge.id: row for edge, row in zip(cat_edges, levels["cat"], strict=True)}
     max_levels = {edge.id: row for edge, row in zip(max_edges, levels["max"], strict=True)}
-    cat_head, cat_joined_levels = join_cut(cat_edges, cat_levels, pin)
-    cat_head_with_matching_sender_blob, _ = join_cut(
-        cat_edges,
-        cat_levels,
-        pin,
-        {edge.id: pin_blob for edge in cat_edges},
+    cat_src_levels = {edge.id: row for edge, row in zip(cat_edges, src_rows["cat"], strict=True)}
+    max_src_levels = {edge.id: row for edge, row in zip(max_edges, src_rows["max"], strict=True)}
+    max_src_levels_by_src = {edge.src: row for edge, row in zip(max_edges, src_rows["max"], strict=True)}
+    cat_head, cat_joined_levels = replay_cut(
+        cat_edges, cat_src_levels, pin, expected_combine=COMBINE_CAT
     )
-    max_head, max_joined_levels = join_cut(max_edges, max_levels, pin)
+    cat_head_with_matching_sender_blob, _ = replay_cut(
+        cat_edges,
+        cat_src_levels,
+        pin,
+        expected_combine=COMBINE_CAT,
+        attached_weights={edge.id: pin_blob for edge in cat_edges},
+    )
+    max_cone = {edge.src for edge in max_edges}
+    max_head, max_joined_levels = replay_cut(
+        max_edges,
+        max_src_levels,
+        pin,
+        expected_combine=COMBINE_MAX,
+        trust_cone=max_cone,
+    )
+    max_head_by_src, _ = replay_cut(
+        max_edges,
+        max_src_levels_by_src,
+        pin,
+        expected_combine=COMBINE_MAX,
+        trust_cone=max_cone,
+    )
 
     def wire(edge: PortEdge) -> dict:
         return {
@@ -389,8 +488,76 @@ def port_vectors() -> dict:
         cat_edges[0].id: levels["cat"][0],
         max_edges[0].id: levels["max"][0],
     }
+    opaque_blob = b"opaque non-web1 bytes"
+    opaque_iface = sha256(opaque_blob)
+    opaque_edge = make_edge(bytes.fromhex("55" * 32), opaque_iface, COMBINE_ID, b"\x01")
+    untrusted_edge = make_edge(bytes.fromhex("ff" * 32), iface, COMBINE_MAX, levels["max"][0])
+    colliding_port_id = lambda _edge: bytes.fromhex("dd" * 32)
 
     refusals = [
+        {
+            "case": "bad_weight_opaque_pin",
+            **_refusal(
+                "bad_weight",
+                lambda: join_cut(
+                    [opaque_edge],
+                    {opaque_edge.id: b"\x01"},
+                    {opaque_iface: opaque_blob},
+                    expected_combine=COMBINE_ID,
+                ),
+            ),
+        },
+        {
+            "case": "first_writer_combine_rejected",
+            **_refusal(
+                "combine_conflict",
+                lambda: join_cut(
+                    [cat_edges[0]],
+                    cat_levels,
+                    pin,
+                    expected_combine=COMBINE_MAX,
+                ),
+            ),
+        },
+        {
+            "case": "untrusted_max_cone",
+            **_refusal(
+                "unpinned",
+                lambda: join_cut(
+                    [max_edges[0], untrusted_edge],
+                    {max_edges[0].id: levels["max"][0], untrusted_edge.id: levels["max"][0]},
+                    pin,
+                    expected_combine=COMBINE_MAX,
+                    trust_cone=max_cone,
+                ),
+            ),
+        },
+        {
+            "case": "max_without_trust_cone",
+            **_refusal(
+                "unpinned",
+                lambda: join_cut(
+                    max_edges,
+                    max_levels,
+                    pin,
+                    expected_combine=COMBINE_MAX,
+                    trust_cone=None,
+                ),
+            ),
+        },
+        {
+            "case": "port_id_collision",
+            **_refusal(
+                "collision",
+                lambda: join_cut(
+                    cat_edges,
+                    cat_levels,
+                    pin,
+                    expected_combine=COMBINE_CAT,
+                    identify=colliding_port_id,
+                ),
+            ),
+        },
         {
             "case": "combine_conflict",
             **_refusal(
@@ -407,6 +574,7 @@ def port_vectors() -> dict:
                     cat_levels,
                     pin,
                     {cat_edges[0].id: b"sender weights with wrong root"},
+                    expected_combine=COMBINE_CAT,
                 ),
             ),
         },
@@ -418,6 +586,7 @@ def port_vectors() -> dict:
                     [cat_edges[0]],
                     cat_levels,
                     {iface: b"receiver pin with wrong root"},
+                    expected_combine=COMBINE_CAT,
                 ),
             ),
         },
@@ -431,7 +600,12 @@ def port_vectors() -> dict:
         refusals.append(
             {
                 "case": f"{name}_with_two_edges",
-                **_refusal("no_head", lambda pair=pair, pair_levels=pair_levels: join_cut(pair, pair_levels, pin)),
+                **_refusal(
+                    "no_head",
+                    lambda pair=pair, pair_levels=pair_levels, combine=combine: join_cut(
+                        pair, pair_levels, pin, expected_combine=combine
+                    ),
+                ),
             }
         )
 
@@ -442,6 +616,10 @@ def port_vectors() -> dict:
         "format": "port1",
         "pin_blob_hex": _hex(pin_blob),
         "iface": _hex(iface),
+        "src_levels_raw": {
+            "cat": raw_group(cat_edges, src_rows["cat"]),
+            "max": raw_group(max_edges, src_rows["max"]),
+        },
         "levels_raw": {
             "cat": raw_group(cat_edges, levels["cat"]),
             "max": raw_group(max_edges, levels["max"]),
@@ -464,6 +642,10 @@ def port_vectors() -> dict:
             "head": _hex(cat_head_with_matching_sender_blob),
             "same_as_receiver_pin": cat_head_with_matching_sender_blob == cat_head,
         },
+        "replay_by_src_head": {
+            "head": _hex(max_head_by_src),
+            "same_as_edge_id_lookup": max_head_by_src == max_head,
+        },
         "union_laws": {
             "associative": join_edges(join_edges(union_a, union_b), union_c)
             == join_edges(union_a, join_edges(union_b, union_c)),
@@ -474,12 +656,123 @@ def port_vectors() -> dict:
     }
 
 
+def netmap_vectors() -> dict:
+    doc = {
+        "format": "netmap/1",
+        "mirrors": [
+            {"id": "origin-primary", "url": "https://getwetware.xyz/msg", "tier": "direct"},
+            {"id": "peer-lab-a", "url": "https://lab-a.example/msg", "tier": "peer"},
+            {"id": "blind-relay-1", "url": "https://relay-1.example/msg", "tier": "blind"},
+        ],
+        "relays": [
+            {"id": "peer-lab-a", "url": "https://lab-a.example/msg", "tier": "peer"},
+            {"id": "blind-relay-1", "url": "https://relay-1.example/msg", "tier": "blind"},
+        ],
+        "via_groups": {
+            "primary": ["origin-primary"],
+            "independent": ["peer-lab-a", "blind-relay-1"],
+        },
+        "candidate_pins": [_hex(sha256(web1.LUMA_WEB1))],
+    }
+    projected = netmap1.project_netmap(doc, {"peer-lab-a", "blind-relay-1"})
+    a, b, c = {"want", "append"}, {"append", "port"}, {"append", "port", "reconcile"}
+    mirror_urls = {m["id"]: m["url"] for m in doc["mirrors"]}
+    same_host_urls = {
+        "mirror-a": "https://same.example/a",
+        "mirror-b": "https://same.example/b",
+    }
+    refusals = [
+        {
+            "case": "forbidden_oidc",
+            **_refusal("forbidden_field", lambda: netmap1.validate_netmap({**doc, "oidc": "user@example.com"})),
+        },
+        {
+            "case": "forbidden_deny",
+            **_refusal("forbidden_field", lambda: netmap1.validate_netmap({**doc, "deny": ["append"]})),
+        },
+        {
+            "case": "forbidden_nested_pq_proof",
+            **_refusal(
+                "forbidden_field",
+                lambda: netmap1.validate_netmap(
+                    {
+                        **doc,
+                        "mirrors": [{**doc["mirrors"][0], "pq_proof": "00" * 32}],
+                    }
+                ),
+            ),
+        },
+        {
+            "case": "forbidden_via_group_deny",
+            **_refusal(
+                "forbidden_field",
+                lambda: netmap1.validate_netmap(
+                    {
+                        **doc,
+                        "via_groups": {"deny": ["origin-primary"]},
+                    }
+                ),
+            ),
+        },
+        {
+            "case": "bad_netmap_http_url",
+            **_refusal(
+                "bad_netmap",
+                lambda: netmap1.validate_netmap(
+                    {
+                        **doc,
+                        "mirrors": [
+                            {"id": "origin-primary", "url": "http://getwetware.xyz/msg", "tier": "direct"}
+                        ],
+                    }
+                ),
+            ),
+        },
+        {
+            "case": "bad_netmap_duplicate_relay",
+            **_refusal(
+                "bad_netmap",
+                lambda: netmap1.validate_netmap(
+                    {
+                        **doc,
+                        "relays": [doc["relays"][0], doc["relays"][0]],
+                    }
+                ),
+            ),
+        },
+        {
+            "case": "empty_projection",
+            **_refusal("empty_projection", lambda: netmap1.project_netmap(doc, set())),
+        },
+    ]
+    return {
+        "format": "netmap/1",
+        "netmap": doc,
+        "netmap_id": _hex(netmap1.netmap_id(doc)),
+        "projected_offline": projected,
+        "projected_offline_id": _hex(netmap1.netmap_id(projected)),
+        "distributive_law": netmap1.grant_meet(netmap1.grant_join(a, b), c)
+        == netmap1.grant_join(netmap1.grant_meet(a, c), netmap1.grant_meet(b, c)),
+        "via_admits_both": netmap1.admits_via(doc["via_groups"], ["origin-primary", "peer-lab-a"]),
+        "via_refuses_single": netmap1.admits_via(doc["via_groups"], ["origin-primary"]),
+        "via_refuses_empty": netmap1.admits_via({}, ["origin-primary"]),
+        "independent_origins_admits": netmap1.admits_independent_origins(
+            mirror_urls, ["origin-primary", "peer-lab-a"], 2
+        ),
+        "independent_origins_refuses_same_host": netmap1.admits_independent_origins(
+            same_host_urls, ["mirror-a", "mirror-b"], 2
+        ),
+        "refusals": refusals,
+    }
+
+
 def render_all() -> dict[Path, bytes]:
     datasets = {
         "blake3": blake3_vectors(),
         "git-1": git_vectors(),
         "bit-1": bit_vectors(),
         "port-1": port_vectors(),
+        "netmap-1": netmap_vectors(),
     }
     output = {
         ROOT / "vectors" / name / "vectors.json": (
