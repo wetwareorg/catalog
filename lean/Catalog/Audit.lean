@@ -8,8 +8,8 @@ open Lean (Json)
 def stringField (value : Json) (name : String) : String :=
   (value.getObjValD name).getStr?.toOption.getD ""
 
-def natField (value : Json) (name : String) : Nat :=
-  (value.getObjValD name).getNat?.toOption.getD 0
+def natField (value : Json) (name : String) : Option Nat :=
+  (value.getObjValD name).getNat?.toOption
 
 def arrayField (value : Json) (name : String) : Array Json :=
   (value.getObjValD name).getArr?.toOption.getD #[]
@@ -30,14 +30,14 @@ def checkGitRoots (value : Json) : Bool :=
     && lowerHex (stringField value "vid") 64
     && lowerHex (stringField value "eid") 64
     && lowerHex (stringField value "root") 64
-    && natField step "length" == 108
+    && natField step "length" == some 108
     && lowerHex stepHex 216
     && stepHex.toList.take 8 == "67697431".toList
     && lowerHex (stringField step "previous_root") 64
     && lowerHex (stringField step "delta_root") 64
     && lowerHex (stringField step "next_root") 64
     && roots.toList.all (fun root => lowerHex (stringField root "root") 64)
-    && counts == [0, 1, 2, 5]
+    && counts == [some 0, some 1, some 2, some 5]
 
 def checkMessages : Bool :=
   Catalog.Msg.parseFields ["verb", "root", "unknown"] (.same []) ==

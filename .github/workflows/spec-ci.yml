@@ -31,5 +31,14 @@ jobs:
           lake build
           lake exe crdt-audit ../vectors/git-1
           lake exe msg-audit ../vectors/git-1
+          for fixture in fixtures/audit-missing-key-count fixtures/audit-nonnatural-key-count; do
+            for audit in crdt-audit msg-audit; do
+              if output=$(lake exe "$audit" "$fixture" 2>&1); then
+                echo "$audit accepted invalid natural fixture: $fixture"
+                exit 1
+              fi
+              printf '%s\n' "$output" | rg -q 'vector structure refused'
+            done
+          done
       - name: reject unfinished Lean proofs
         run: if rg -n '\b(sorry|axiom)\b' lean --glob '*.lean'; then exit 1; fi
