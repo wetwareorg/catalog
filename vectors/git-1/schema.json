@@ -23,12 +23,19 @@
   "$defs": {
     "hex32": {
       "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
       "pattern": "^[0-9a-f]{64}$"
     },
     "vertex": {
       "type": "object",
       "properties": {
-        "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:/-]{1,128}$" },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:/-]{1,128}(?![\\s\\S])$"
+        },
         "rank": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
         "payload": { "$ref": "#/$defs/hex32" }
       },
@@ -58,7 +65,12 @@
     "step": {
       "type": "object",
       "properties": {
-        "bytes": { "type": "string", "pattern": "^[0-9a-f]{216}$" }
+        "bytes": {
+          "type": "string",
+          "minLength": 216,
+          "maxLength": 216,
+          "pattern": "^[0-9a-f]{216}$"
+        }
       },
       "required": ["bytes"],
       "additionalProperties": false

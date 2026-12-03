@@ -5,6 +5,11 @@ import sys
 import unittest
 from pathlib import Path
 
+try:
+    import jsonschema
+except ImportError:
+    jsonschema = None
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bit1
@@ -24,6 +29,33 @@ class GoldenVectors(unittest.TestCase):
                 for definition in schema.get("$defs", {}).values():
                     if definition.get("type") == "object":
                         self.assertIs(definition["additionalProperties"], False)
+
+    def test_variable_string_validators_reject_trailing_newlines(self) -> None:
+        vertex = {"id": "x\n", "rank": 0, "payload": "00" * 32}
+        stamp = {
+            "scope": "x\n",
+            "payload": "00" * 32,
+            "challenge": "11" * 32,
+            "counter": 0,
+            "bits": 0,
+        }
+        if jsonschema is not None:
+            cases = (
+                ("git-1", vertex),
+                ("bit-1", stamp),
+            )
+            for name, instance in cases:
+                schema = json.loads(
+                    (gen.ROOT / "vectors" / name / "schema.json").read_text()
+                )
+                with self.subTest(system=name):
+                    self.assertFalse(
+                        jsonschema.Draft202012Validator(schema).is_valid(instance)
+                    )
+        else:
+            with self.assertRaises(ValueError):
+                git1.Vertex("x\n", 0, bytes(32))
+            self.assertEqual(bit1.verify(stamp, 0, {bytes.fromhex("11" * 32)}, set()), "bad_stamp")
 
     def test_regenerated_files_match_byte_for_byte(self) -> None:
         for path, expected in gen.render_all().items():
