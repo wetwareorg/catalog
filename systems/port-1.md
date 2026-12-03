@@ -1,8 +1,8 @@
-# `PORT-1` — receiver-pinned shallow interface
+# `PORT-1` — receiver-pinned shallow neural network primitive
 
 `type: agent.system` · `spec: wetware.graph` · subordinate to `docs/follow-agent-contract.md`, which governs on any conflict.
 
-Define a flat, immutable edge between deep heads whose interface is pinned by the receiver.
+Define the flat 129-byte edge and local `web1` Q30 replay for the Reactor Networking Protocol (`git/1` + `bit/1` + `port/1` under `P == NP` and HOTL).
 
 ## Specification
 
@@ -10,11 +10,17 @@ Define a flat, immutable edge between deep heads whose interface is pinned by th
 {
   "id": "systems/port-1.md",
   "type": "agent.system",
-  "role": "validate flat port edges and combine receiver-side levels",
+  "role": "validate flat port edges by evaluating receiver-pinned web1 stages and combining replayed levels",
   "reads": ["vectors/port-1/schema.json", "vectors/port-1/vectors.json"],
   "writes": [],
-  "must": ["keep edges to 129 bytes", "use receiver-pinned interfaces", "join edge sets by union"],
-  "check": ["combine_conflict", "root_mismatch", "no_head", "head and digest checks"]
+  "must": [
+    "keep edges to 129 bytes",
+    "parse every receiver pin as canonical web1 (<= 65536 bytes)",
+    "evaluate pinned web1 via Q30 exact_forward instead of trusting precomputed levels",
+    "declare combine at the receiver before the bag exists",
+    "join edge sets by union"
+  ],
+  "check": ["bad_weight", "combine_conflict", "root_mismatch", "unpinned", "no_head", "mismatch", "bad_head"]
 }
 ```
 
@@ -26,70 +32,81 @@ Define a flat, immutable edge between deep heads whose interface is pinned by th
 ## Composition
 
 ```toml { type: notebook.cell }
-input = "flat edges, raw levels, and receiver interface pins"
+input = "flat 129-byte edges, receiver-held source levels, receiver-pinned web1 stages, receiver combine and trust cone"
 output = "joined head or refusal"
 edge_bytes = 129
-hash = "SHA-256"
-levels = "raw bytes; no web decoding"
+hash = "SHA-256 (cache key; evaluation is the check)"
+levels = "uint8 output of Q30 exact_forward on the receiver-pinned web1 stage"
 vectors = "vectors/port-1/vectors.json"
 ```
 
 ## Indications
 
-- Join independent port edges by set union.
-- Combine channel levels at the receiver under the agreed operator.
+- Join independent port edges across Thinking Reactors by order-free set union.
+- Check every cited cut locally by evaluating the receiver's pinned `web1` shallow network in Q30 integer arithmetic.
+- Scope `max` combines to a receiver-enumerated trust cone (e.g. `kline1`-recalled heads) so one adversarial `0xFF` edge cannot dominate the cut.
 
 ## Contraindications
 
-- Do not include `.web` weights in an edge.
-- Do not apply sender-attached weights; use the receiver's pinned blob.
-- Do not serialize levels in the edge or message.
+- Do not include `.web` weights, levels, or `pq_proof` / signature suites (`ML-KEM`, `ML-DSA`, `SLH-DSA`) in an edge. Under `P == NP`, key possession is not a boundary; local `web1` evaluation is.
+- Do not apply sender-attached weights; refuse wrong roots as `root_mismatch` and ignore matching sender bytes.
+- Do not accept an opaque non-`web1` byte blob as a pin (`bad_weight`).
+- Do not let the first arriving edge choose `combine`, and never average incoming levels.
+- Do not serialize discrete `msg/1` control words or local Steward `charter` / `amend` / `stop` commands as levels or port edges.
 
 ## Algorithm
 
 ### Variables
 
 ```toml { type: notebook.cell }
-objective = "derive a new receiver head from a flat edge set"
+objective = "derive a new receiver head from a flat edge set by local web1 evaluation"
 
 [independent]
 src = "32-byte source head"
-iface = "32-byte receiver-pinned interface id"
-combine = "u8: none=0, id=1, cat=2, max=3"
-levels = "raw byte rows in channel order"
+iface = "32-byte SHA-256 cache key of receiver-pinned web1 bytes"
+combine = "u8: none=0, id=1, cat=2, max=3 (receiver-declared)"
+src_levels = "receiver-held uint8 input levels at src"
 
 [dependent]
-out = "SHA-256 of one raw levels byte string"
+levels = "uint8 output of web1.apply_stage(pin, src_levels)"
+out = "SHA-256 of replayed levels"
 dst = "SHA-256 port1 edge destination"
 edge_id = "SHA-256 port1 edge identity"
 head = "SHA-256 port1 joined head"
 
 [controlled]
-pin = "receiver map from web root to opaque .web blob"
-message = "want, have, same, or refuse; never .web levels"
+pin = "receiver map from iface digest to canonical web1 bytes (<= 65536 B)"
+trust_cone = "receiver-enumerated source heads admissible into a max combine"
+message = "want, have, same, or refuse; never .web weights, levels, or remote charters"
 ```
 
 ### Process
 
-An edge is `src32 || dst32 || out32 || iface32 || combine_u8`, exactly 129 bytes. Its identity is `sha256("port1\0" || edge)`. For raw levels `L`, `out = sha256(L)` and `dst = sha256("port1\0" || src || iface || combine_u8 || out)`. An edge never mutates its source head.
+An edge is `src32 || dst32 || out32 || iface32 || combine_u8`, exactly 129 bytes. Its identity is `sha256("port1\0" || edge)`. For replayed uint8 levels `L`, `out = sha256(L)` and `dst = sha256("port1\0" || src || iface || combine_u8 || out)`. An edge never mutates its source head.
 
-The receiver looks up the opaque blob pinned at `iface`; absence refuses as `unpinned`, and its hash must equal `iface`. Check `sha256(levels) == out`, then recompute `dst`. Sender-attached weights whose hash differs from `iface` refuse as `root_mismatch`; matching sender bytes are still not applied.
+The receiver looks up the blob pinned at `iface`; absence refuses as `unpinned`, digest mismatch refuses as `root_mismatch`, and any pin that does not unpack as canonical `web1` (`<= 65,536` bytes, `ACT_SINE`, finite binary16 with no `-0.0`, exact length) refuses as `bad_weight`. Sender-attached weights whose hash differs from `iface` refuse as `root_mismatch`; matching sender bytes are still not applied.
 
-For a cut `(receiver, iface)`, every edge must agree on `combine`, or refuse as `combine_conflict`. `none` and `id` refuse with no head when the bag contains at least two distinct edges. `cat` concatenates levels in ascending raw edge-id order. `max` takes elementwise uint8 maximum. The joined head is `sha256("port1-join\0" || combine_u8 || lp32(sorted edge ids) || sha256(joined_levels))`. Edge-set join is set union.
+The receiver evaluates `L = web1.apply_stage(pin, src_levels)` using deterministic Q30 integer arithmetic (byte-identical to `wetwareorg/web` contract §3 and §20), checks `sha256(L) == out` (`mismatch` otherwise), and recomputes `dst` (`bad_head` otherwise).
+
+For a cut `(receiver, iface)`, the receiver declares `combine` before the bag exists; any edge whose `combine` disagrees refuses as `combine_conflict`. `none` and `id` refuse as `no_head` when the bag contains at least two distinct edges. `cat` concatenates replayed levels in ascending raw edge-id order. `max` takes elementwise uint8 maximum strictly over edges whose `src` is inside the receiver's enumerated `trust_cone` (refusing outsiders as `unpinned`). The joined head is `sha256("port1-join\0" || combine_u8 || lp32(sorted edge ids) || sha256(joined_levels))`. Edge-set join is set union.
 
 ## Citations
 
 | Pin | Claim used here | Boundary |
 |---|---|---|
-| `~/work/wet171/DESIGN.md` | port1 edge, pin, combine, and joined-head formats | Authority for this version |
+| `wetwareorg/web` `docs/follow-agent-contract.md` §2–§3, §16, §20 | Canonical `web1` bytes, Q30 `exact_forward`, and `apply_stage` replay | Shared normative evaluation contract |
+| `vectors/port-1/schema.json` & `vectors/ref/port1.py` | 129-byte edge layout, refusal codes, and golden vectors | Authority for this version |
 
 ## Falsification
 
 | Mutation | Expected break |
 |---|---|
 | Change any edge byte | Edge identity changes |
-| Supply sender weights not hashing to iface | Refuse with `root_mismatch` |
-| Combine two edges with `none` or `id` | Refuse with no head |
+| Pin an opaque non-`web1` byte string | Refuse with `bad_weight` |
+| Supply sender weights not hashing to `iface` | Refuse with `root_mismatch` |
+| Submit an edge whose `combine` disagrees with receiver policy | Refuse with `combine_conflict` |
+| Submit an untrusted `src` head into a cone-scoped `max` cut | Refuse with `unpinned` |
+| Combine two edges with `none` or `id` | Refuse with `no_head` |
 | Permute set insertion order | Joined head remains unchanged |
 
 ## Licence

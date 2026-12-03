@@ -80,7 +80,7 @@ The following ownership and payment primitives are banned from normative core co
 
 | Pin | Claim used here | Boundary |
 |---|---|---|
-| `~/work/wet171/DESIGN.md` | bit/1 encoding, verification, and refusal codes | Authority for this version |
+| `vectors/bit-1/schema.json` & `vectors/ref/bit1.py` | bit/1 encoding, verification, and refusal codes | Authority for this version |
 
 ## Falsification
 

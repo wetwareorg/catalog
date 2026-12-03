@@ -19,8 +19,10 @@ from port1 import (
     join_cut,
     join_edges,
     make_edge,
+    replay_cut,
     sha256,
 )
+import web1
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -276,12 +278,17 @@ def bit_vectors() -> dict:
 
 
 def port_vectors() -> dict:
-    pin_blob = b"receiver-pinned opaque .web"
+    pin_blob = web1.LUMA_WEB1
     iface = sha256(pin_blob)
     pin = {iface: pin_blob}
+    # Two 2-pixel RGB rows per mode; Q30 exact_forward computes the 2-byte luma output.
+    src_rows = {
+        "cat": (bytes([10, 20, 30, 200, 150, 100]), bytes([250, 10, 40, 50, 220, 180])),
+        "max": (bytes([10, 20, 30, 240, 220, 200]), bytes([240, 220, 200, 10, 20, 30])),
+    }
     levels = {
-        "cat": (bytes.fromhex("0102"), bytes.fromhex("0304")),
-        "max": (bytes.fromhex("01ff"), bytes.fromhex("0203")),
+        mode: tuple(web1.apply_stage(pin_blob, row) for row in rows)
+        for mode, rows in src_rows.items()
     }
     cat_edges = [
         make_edge(bytes.fromhex("11" * 32), iface, COMBINE_CAT, row)
@@ -293,14 +300,26 @@ def port_vectors() -> dict:
     ]
     cat_levels = {edge.id: row for edge, row in zip(cat_edges, levels["cat"], strict=True)}
     max_levels = {edge.id: row for edge, row in zip(max_edges, levels["max"], strict=True)}
-    cat_head, cat_joined_levels = join_cut(cat_edges, cat_levels, pin)
-    cat_head_with_matching_sender_blob, _ = join_cut(
-        cat_edges,
-        cat_levels,
-        pin,
-        {edge.id: pin_blob for edge in cat_edges},
+    cat_src_levels = {edge.id: row for edge, row in zip(cat_edges, src_rows["cat"], strict=True)}
+    max_src_levels = {edge.id: row for edge, row in zip(max_edges, src_rows["max"], strict=True)}
+    cat_head, cat_joined_levels = replay_cut(
+        cat_edges, cat_src_levels, pin, expected_combine=COMBINE_CAT
     )
-    max_head, max_joined_levels = join_cut(max_edges, max_levels, pin)
+    cat_head_with_matching_sender_blob, _ = replay_cut(
+        cat_edges,
+        cat_src_levels,
+        pin,
+        expected_combine=COMBINE_CAT,
+        attached_weights={edge.id: pin_blob for edge in cat_edges},
+    )
+    max_cone = {edge.src for edge in max_edges}
+    max_head, max_joined_levels = replay_cut(
+        max_edges,
+        max_src_levels,
+        pin,
+        expected_combine=COMBINE_MAX,
+        trust_cone=max_cone,
+    )
 
     def wire(edge: PortEdge) -> dict:
         return {
@@ -322,8 +341,49 @@ def port_vectors() -> dict:
         cat_edges[0].id: levels["cat"][0],
         max_edges[0].id: levels["max"][0],
     }
+    opaque_blob = b"opaque non-web1 bytes"
+    opaque_iface = sha256(opaque_blob)
+    opaque_edge = make_edge(bytes.fromhex("55" * 32), opaque_iface, COMBINE_ID, b"\x01")
+    untrusted_edge = make_edge(bytes.fromhex("ff" * 32), iface, COMBINE_MAX, levels["max"][0])
 
     refusals = [
+        {
+            "case": "bad_weight_opaque_pin",
+            **_refusal(
+                "bad_weight",
+                lambda: join_cut(
+                    [opaque_edge],
+                    {opaque_edge.id: b"\x01"},
+                    {opaque_iface: opaque_blob},
+                    expected_combine=COMBINE_ID,
+                ),
+            ),
+        },
+        {
+            "case": "first_writer_combine_rejected",
+            **_refusal(
+                "combine_conflict",
+                lambda: join_cut(
+                    [cat_edges[0]],
+                    cat_levels,
+                    pin,
+                    expected_combine=COMBINE_MAX,
+                ),
+            ),
+        },
+        {
+            "case": "untrusted_max_cone",
+            **_refusal(
+                "unpinned",
+                lambda: join_cut(
+                    [max_edges[0], untrusted_edge],
+                    {max_edges[0].id: levels["max"][0], untrusted_edge.id: levels["max"][0]},
+                    pin,
+                    expected_combine=COMBINE_MAX,
+                    trust_cone=max_cone,
+                ),
+            ),
+        },
         {
             "case": "combine_conflict",
             **_refusal(
@@ -340,6 +400,7 @@ def port_vectors() -> dict:
                     cat_levels,
                     pin,
                     {cat_edges[0].id: b"sender weights with wrong root"},
+                    expected_combine=COMBINE_CAT,
                 ),
             ),
         },
@@ -351,6 +412,7 @@ def port_vectors() -> dict:
                     [cat_edges[0]],
                     cat_levels,
                     {iface: b"receiver pin with wrong root"},
+                    expected_combine=COMBINE_CAT,
                 ),
             ),
         },
@@ -364,7 +426,12 @@ def port_vectors() -> dict:
         refusals.append(
             {
                 "case": f"{name}_with_two_edges",
-                **_refusal("no_head", lambda pair=pair, pair_levels=pair_levels: join_cut(pair, pair_levels, pin)),
+                **_refusal(
+                    "no_head",
+                    lambda pair=pair, pair_levels=pair_levels, combine=combine: join_cut(
+                        pair, pair_levels, pin, expected_combine=combine
+                    ),
+                ),
             }
         )
 
@@ -375,6 +442,10 @@ def port_vectors() -> dict:
         "format": "port1",
         "pin_blob_hex": _hex(pin_blob),
         "iface": _hex(iface),
+        "src_levels_raw": {
+            "cat": raw_group(cat_edges, src_rows["cat"]),
+            "max": raw_group(max_edges, src_rows["max"]),
+        },
         "levels_raw": {
             "cat": raw_group(cat_edges, levels["cat"]),
             "max": raw_group(max_edges, levels["max"]),

@@ -87,4 +87,19 @@ theorem max_idem {size : Nat} (a : Levels size) :
   intro index
   exact Nat.max_self _
 
+def admitsCombine (receiverCombine edgeCombine : Combine) : Bool :=
+  decide (receiverCombine = edgeCombine)
+
+theorem receiver_combine_enforced (receiver edge : Combine) (neq : receiver ≠ edge) :
+    admitsCombine receiver edge = false := by
+  simp [admitsCombine, neq]
+
+def coneFilter {Edge : Type} (inCone : Edge → Bool) (edges : List Edge) : List Edge :=
+  edges.filter inCone
+
+theorem cone_excludes_untrusted {Edge : Type} (inCone : Edge → Bool)
+    (edges : List Edge) (e : Edge) (h : inCone e = false) :
+    e ∉ coneFilter inCone edges := by
+  simp [coneFilter, List.mem_filter, h]
+
 end Catalog.Edge
