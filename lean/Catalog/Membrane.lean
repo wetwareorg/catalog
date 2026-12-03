@@ -106,4 +106,83 @@ theorem via_requires_member {Path : Type} [DecidableEq Path]
   simp only [admitsVia, List.all_eq_false]
   exact ⟨witness, h_req, by simp [h_miss]⟩
 
+theorem grant_empty_right {Capability : Type} (a : List Capability) :
+    SetEq (grantJoin a grantEmpty) a := by
+  intro capability
+  simp [grantJoin, grantEmpty]
+
+theorem meet_empty_right {Capability : Type} [DecidableEq Capability]
+    (a : List Capability) : SetEq (meet a grantEmpty) grantEmpty := by
+  intro capability
+  simp [meet, grantEmpty]
+
+theorem grant_absorb_meet {Capability : Type} [DecidableEq Capability]
+    (a b : List Capability) : SetEq (grantJoin a (meet a b)) a := by
+  intro capability
+  simp only [grantJoin, meet, List.mem_append, List.mem_filter, decide_eq_true_eq]
+  constructor
+  · rintro (ha | ⟨ha, _⟩) <;> exact ha
+  · intro ha; exact Or.inl ha
+
+theorem meet_absorb_grant {Capability : Type} [DecidableEq Capability]
+    (a b : List Capability) : SetEq (meet a (grantJoin a b)) a := by
+  intro capability
+  simp only [grantJoin, meet, List.mem_append, List.mem_filter, decide_eq_true_eq]
+  constructor
+  · rintro ⟨ha, _⟩; exact ha
+  · intro ha; exact ⟨ha, Or.inl ha⟩
+
+theorem grant_distributes_meet {Capability : Type} [DecidableEq Capability]
+    (a b c : List Capability) :
+    SetEq (grantJoin a (meet b c)) (meet (grantJoin a b) (grantJoin a c)) := by
+  intro capability
+  simp only [grantJoin, meet, List.mem_append, List.mem_filter, decide_eq_true_eq]
+  constructor
+  · rintro (ha | ⟨hb, hc⟩)
+    · exact ⟨Or.inl ha, Or.inl ha⟩
+    · exact ⟨Or.inr hb, Or.inr hc⟩
+  · rintro ⟨ha | hb, ha' | hc⟩
+    · exact Or.inl ha
+    · exact Or.inl ha
+    · exact Or.inl ha'
+    · exact Or.inr ⟨hb, hc⟩
+
+/-- Group-level `via_groups` admission (AND of non-empty OR-groups, fail closed on empty). -/
+def admitsViaGroups {Mirror : Type} [DecidableEq Mirror]
+    (groups : List (List Mirror)) (observed : List Mirror) : Bool :=
+  !groups.isEmpty &&
+    groups.all (fun group => group.any (fun mirror => decide (mirror ∈ observed)))
+
+theorem empty_via_groups_refused {Mirror : Type} [DecidableEq Mirror]
+    (observed : List Mirror) : admitsViaGroups [] observed = false := rfl
+
+theorem missing_via_group_refuses {Mirror : Type} [DecidableEq Mirror]
+    (groups : List (List Mirror)) (observed : List Mirror) (group : List Mirror)
+    (h_group : group ∈ groups) (h_none : ∀ m ∈ group, m ∉ observed) :
+    admitsViaGroups groups observed = false := by
+  cases groups with
+  | nil => cases h_group
+  | cons g gs =>
+      have hany : group.any (fun m => decide (m ∈ observed)) = false := by
+        rw [List.any_eq_false]
+        intro m hm
+        simp [h_none m hm]
+      have hall : (g :: gs).all (fun grp => grp.any (fun m => decide (m ∈ observed))) = false := by
+        rw [List.all_eq_false]
+        exact ⟨group, h_group, by simp [hany]⟩
+      simp [admitsViaGroups, hall]
+
+/-- TKA-class pin registry split: untrusted candidates never mutate active receiver pins. -/
+structure PinRegistry (Digest : Type) where
+  candidates : List Digest
+  activePins : List Digest
+
+def advertiseCandidate {Digest : Type} (reg : PinRegistry Digest) (digest : Digest) :
+    PinRegistry Digest :=
+  { reg with candidates := digest :: reg.candidates }
+
+theorem advertise_preserves_active_pins {Digest : Type}
+    (reg : PinRegistry Digest) (digest : Digest) :
+    (advertiseCandidate reg digest).activePins = reg.activePins := rfl
+
 end Catalog.Membrane

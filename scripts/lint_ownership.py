@@ -29,7 +29,14 @@ def without_allowed_section(path: Path, text: str) -> str:
 
 
 def main() -> int:
-    paths = sorted((ROOT / "systems").glob("*.md")) + sorted((ROOT / "docs").glob("*.md"))
+    paths = (
+        [ROOT / "README.md"]
+        + sorted((ROOT / "systems").glob("*.md"))
+        + sorted((ROOT / "docs").glob("*.md"))
+        + sorted((ROOT / "skills").glob("*.md"))
+        + sorted((ROOT / "ooc").glob("*.og"))
+        + ([ROOT / "lean" / "AUDIT.md"] if (ROOT / "lean" / "AUDIT.md").exists() else [])
+    )
     violations: list[str] = []
     for path in paths:
         relative = path.relative_to(ROOT)

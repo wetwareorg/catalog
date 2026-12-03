@@ -129,30 +129,35 @@ def _rdiv(a: int, b: int) -> int:
 
 
 @functools.cache
+def _quarter_sin(k: int) -> int:
+    p = 200
+    x = (2 * PI * k << p) // (PI_SCALE << SINE_BITS)
+    s, term, j = 0, x, 1
+    while term:
+        s += term
+        term = -term * x * x // (((j + 1) * (j + 2)) << (2 * p))
+        j += 2
+    return (s + (1 << (p - EXACT_Q - 1))) >> (p - EXACT_Q)
+
+
+def _sine_at(k: int) -> int:
+    n = 1 << SINE_BITS
+    m = k % n
+    q = n >> 2
+    h = n >> 1
+    if m <= q:
+        return _quarter_sin(m)
+    if m <= h:
+        return _quarter_sin(h - m)
+    if m <= 3 * q:
+        return -_quarter_sin(m - h)
+    return -_quarter_sin(n - m)
+
+
+@functools.cache
 def sine_table() -> tuple[int, ...]:
-    n, p = 1 << SINE_BITS, 200
-    quarter = []
-    for k in range(n // 4 + 1):
-        x = (2 * PI * k << p) // (PI_SCALE << SINE_BITS)
-        s, term, j = 0, x, 1
-        while term:
-            s += term
-            term = -term * x * x // (((j + 1) * (j + 2)) << (2 * p))
-            j += 2
-        quarter.append((s + (1 << (p - EXACT_Q - 1))) >> (p - EXACT_Q))
-    out = []
-    for k in range(n + 1):
-        m = k % n
-        if m <= n // 4:
-            v = quarter[m]
-        elif m <= n // 2:
-            v = quarter[n // 2 - m]
-        elif m <= 3 * n // 4:
-            v = -quarter[m - n // 2]
-        else:
-            v = -quarter[n - m]
-        out.append(v)
-    return tuple(out)
+    n = 1 << SINE_BITS
+    return tuple(_sine_at(k) for k in range(n + 1))
 
 
 @functools.cache
@@ -167,8 +172,9 @@ def exact_sin_scalar(z: int) -> int:
         ph = (-ph) & HALF_MASK64
     idx = ph >> (64 - SINE_BITS)
     frac = (ph >> (32 - SINE_BITS)) & 0xFFFFFFFF
-    t = sine_table()
-    return t[idx] + (((t[idx + 1] - t[idx]) * frac) >> 32)
+    s0 = _sine_at(idx)
+    s1 = _sine_at(idx + 1)
+    return s0 + (((s1 - s0) * frac) >> 32)
 
 
 def _exact_matmul_vec(h: list[int], w: list[list[int]]) -> list[int]:
@@ -196,9 +202,10 @@ def _exact_level_scalar(y: int) -> int:
     return 0 if v < 0 else (255 if v > 255 else v)
 
 
-def apply_stage(blob: bytes, src_levels: bytes) -> bytes:
-    """Evaluate a canonical `web1` stage over flat row-major uint8 source levels."""
-    w = unpack(blob)
+def apply_stage_unpacked(w: dict, src_levels: bytes) -> bytes:
+    """Evaluate an already-unpacked canonical `web1` stage over flat row-major uint8 source levels."""
+    if not isinstance(src_levels, (bytes, bytearray)):
+        raise WebRefusal("bad_stage", "source levels must be bytes")
     d_in = len(w["grid"])
     if w["grid"] != (LEVELS,) * d_in:
         raise WebRefusal("bad_stage", f"stage grid {w['grid']} must be {(LEVELS,) * d_in}")
@@ -224,3 +231,8 @@ def apply_stage(blob: bytes, src_levels: bytes) -> bytes:
             out[pos] = _exact_level_scalar(y[j] + b3s[j])
             pos += 1
     return bytes(out)
+
+
+def apply_stage(blob: bytes, src_levels: bytes) -> bytes:
+    """Evaluate a canonical `web1` stage over flat row-major uint8 source levels."""
+    return apply_stage_unpacked(unpack(blob), src_levels)

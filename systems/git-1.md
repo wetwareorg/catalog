@@ -81,7 +81,7 @@ The join is vertex-map union and edge-set union. Validate the joined state, incl
 | D3: a cited vertex is absent | `unknown_vertex` |
 | D4: references are not strictly sorted by `vid` | `unsorted_or_dup` |
 | D5: cited rank differs from stored rank | `rank_mismatch` |
-| D6: one `vid` identifies different vertex tuples | `collision` |
+| D6: one `vid` identifies different vertex tuples, or one `eid` identifies different edge tuples | `collision` |
 
 For a key set S, `T(∅)` is 32 zero bytes, `T({k}) = b3("git-leaf/1\0" || k)`, and otherwise `T(S) = b3("git-node/1\0" || T(S0) || T(S1))`. Split at the first differing key bit, traversing bits MSB first. The graph root is `b3("git-root/1\0" || T(vids) || T(eids))`.
 

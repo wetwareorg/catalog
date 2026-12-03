@@ -45,4 +45,64 @@ theorem no_path_returns {Vertex : Type} {rank : Vertex → Nat} {start : Vertex}
     (path : Path rank start start) : False := by
   exact Nat.lt_irrefl _ (path_increases path)
 
+theorem join_bottom_left {Vertex Edge : Type} (a : State Vertex Edge) :
+    Equivalent (join bottom a) a := by
+  constructor <;> intro element <;> simp [join, bottom]
+
+theorem join_bottom_right {Vertex Edge : Type} (a : State Vertex Edge) :
+    Equivalent (join a bottom) a := by
+  constructor <;> intro element <;> simp [join, bottom]
+
+inductive Refusal where
+  | collision
+  deriving DecidableEq, Repr
+
+/-- D6 collision-checked insertion into an ID-indexed association list. -/
+def insertById {Id Value : Type} [DecidableEq Id] [DecidableEq Value]
+    (identify : Value → Id) (table : List (Id × Value)) (item : Value) :
+    Except Refusal (List (Id × Value)) :=
+  let key := identify item
+  match table.find? (fun entry => decide (entry.1 = key)) with
+  | none => .ok ((key, item) :: table)
+  | some (_, existing) =>
+      if existing = item then .ok table else .error .collision
+
+def insertAllById {Id Value : Type} [DecidableEq Id] [DecidableEq Value]
+    (identify : Value → Id) (table : List (Id × Value)) :
+    List Value → Except Refusal (List (Id × Value))
+  | [] => .ok table
+  | item :: rest => do
+      let next ← insertById identify table item
+      insertAllById identify next rest
+
+/-- Join two states with D6 collision checks on BOTH vertex IDs and edge IDs. -/
+def joinChecked {Vid Eid Vertex Edge : Type}
+    [DecidableEq Vid] [DecidableEq Eid] [DecidableEq Vertex] [DecidableEq Edge]
+    (vid : Vertex → Vid) (eid : Edge → Eid)
+    (left right : State Vertex Edge) :
+    Except Refusal (List (Vid × Vertex) × List (Eid × Edge)) := do
+  let vertices ← insertAllById vid [] (left.vertices ++ right.vertices)
+  let edges ← insertAllById eid [] (left.edges ++ right.edges)
+  pure (vertices, edges)
+
+theorem insertById_collision_refuses {Id Value : Type} [DecidableEq Id] [DecidableEq Value]
+    (identify : Value → Id) (v1 v2 : Value)
+    (same_id : identify v1 = identify v2) (diff : v1 ≠ v2) :
+    insertById identify [(identify v1, v1)] v2 = .error .collision := by
+  simp [insertById, same_id, diff]
+
+theorem edge_collision_refuses {Vid Eid Vertex Edge : Type}
+    [DecidableEq Vid] [DecidableEq Eid] [DecidableEq Vertex] [DecidableEq Edge]
+    (vid : Vertex → Vid) (eid : Edge → Eid) (e1 e2 : Edge)
+    (same_eid : eid e1 = eid e2) (diff : e1 ≠ e2) :
+    joinChecked vid eid ⟨[], [e1]⟩ ⟨[], [e2]⟩ = .error .collision := by
+  simp [joinChecked, insertAllById, insertById, same_eid, diff, Bind.bind, Except.bind]
+
+theorem vertex_collision_refuses {Vid Eid Vertex Edge : Type}
+    [DecidableEq Vid] [DecidableEq Eid] [DecidableEq Vertex] [DecidableEq Edge]
+    (vid : Vertex → Vid) (eid : Edge → Eid) (v1 v2 : Vertex)
+    (same_vid : vid v1 = vid v2) (diff : v1 ≠ v2) :
+    joinChecked vid eid ⟨[v1], []⟩ ⟨[v2], []⟩ = .error .collision := by
+  simp [joinChecked, insertAllById, insertById, same_vid, diff, Bind.bind, Except.bind]
+
 end Catalog.MerkleCrdt

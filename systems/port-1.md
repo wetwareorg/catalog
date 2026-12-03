@@ -20,14 +20,14 @@ Define the flat 129-byte edge and local `web1` Q30 replay for the Reactor Networ
     "declare combine at the receiver before the bag exists",
     "join edge sets by union"
   ],
-  "check": ["bad_weight", "combine_conflict", "root_mismatch", "unpinned", "no_head", "mismatch", "bad_head"]
+  "check": ["bad_weight", "combine_conflict", "root_mismatch", "unpinned", "no_head", "mismatch", "bad_head", "collision"]
 }
 ```
 
 ## Graph
 
 - ← [bit-1.md](bit-1.md)
-- → [../systems/run-campaign.md](run-campaign.md)
+- → [netmap-1.md](netmap-1.md)
 
 ## Composition
 
@@ -82,13 +82,13 @@ message = "want, have, same, or refuse; never .web weights, levels, or remote ch
 
 ### Process
 
-An edge is `src32 || dst32 || out32 || iface32 || combine_u8`, exactly 129 bytes. Its identity is `sha256("port1\0" || edge)`. For replayed uint8 levels `L`, `out = sha256(L)` and `dst = sha256("port1\0" || src || iface || combine_u8 || out)`. An edge never mutates its source head.
+An edge is `src32 || dst32 || out32 || iface32 || combine_u8`, exactly 129 bytes. Its identity is `sha256("port1\0" || edge)`. Distinct edge tuples sharing an edge identity refuse as `collision`. For replayed uint8 levels `L`, `out = sha256(L)` and `dst = sha256("port1\0" || src || iface || combine_u8 || out)`. An edge never mutates its source head.
 
-The receiver looks up the blob pinned at `iface`; absence refuses as `unpinned`, digest mismatch refuses as `root_mismatch`, and any pin that does not unpack as canonical `web1` (`<= 65,536` bytes, `ACT_SINE`, finite binary16 with no `-0.0`, exact length) refuses as `bad_weight`. Sender-attached weights whose hash differs from `iface` refuse as `root_mismatch`; matching sender bytes are still not applied.
+Before evaluating any stage, the receiver checks `port1` edge-ID collisions (`collision`), uniform receiver-declared `combine` (`combine_conflict`), uniform `iface` and sender-attached weight digests (`root_mismatch`), the receiver pin at `iface` (`unpinned` if absent, `root_mismatch` on digest mismatch, `bad_weight` if non-canonical `web1`), the `trust_cone` for `max` (failing closed as `unpinned` if no `trust_cone` is configured or any `src` lies outside it), and `none`/`id` cardinality (`no_head` for `>= 2` unique edges). Matching sender-attached weights are still never applied.
 
-The receiver evaluates `L = web1.apply_stage(pin, src_levels)` using deterministic Q30 integer arithmetic (byte-identical to `wetwareorg/web` contract §3 and §20), checks `sha256(L) == out` (`mismatch` otherwise), and recomputes `dst` (`bad_head` otherwise).
+The receiver resolves input levels by `edge_id` (falling back to receiver-held levels indexed by `edge.src`), evaluates `L = web1.apply_stage_unpacked(unpacked_pin, src_levels)` using deterministic Q30 integer arithmetic (byte-identical to `wetwareorg/web` contract §3 and §20), checks `sha256(L) == out` (`mismatch` otherwise), and recomputes `dst` (`bad_head` otherwise).
 
-For a cut `(receiver, iface)`, the receiver declares `combine` before the bag exists; any edge whose `combine` disagrees refuses as `combine_conflict`. `none` and `id` refuse as `no_head` when the bag contains at least two distinct edges. `cat` concatenates replayed levels in ascending raw edge-id order. `max` takes elementwise uint8 maximum strictly over edges whose `src` is inside the receiver's enumerated `trust_cone` (refusing outsiders as `unpinned`). The joined head is `sha256("port1-join\0" || combine_u8 || lp32(sorted edge ids) || sha256(joined_levels))`. Edge-set join is set union.
+For a cut `(receiver, iface)`, `cat` concatenates replayed levels in ascending raw edge-id order and `max` takes elementwise uint8 maximum strictly over edges in the receiver's enumerated `trust_cone`. The joined head is `sha256("port1-join\0" || combine_u8 || lp32(sorted edge ids) || sha256(joined_levels))`. Edge-set join is set union.
 
 ## Citations
 
@@ -102,10 +102,11 @@ For a cut `(receiver, iface)`, the receiver declares `combine` before the bag ex
 | Mutation | Expected break |
 |---|---|
 | Change any edge byte | Edge identity changes |
+| Collide two distinct edges onto one `edge_id` | Refuse with `collision` |
 | Pin an opaque non-`web1` byte string | Refuse with `bad_weight` |
 | Supply sender weights not hashing to `iface` | Refuse with `root_mismatch` |
 | Submit an edge whose `combine` disagrees with receiver policy | Refuse with `combine_conflict` |
-| Submit an untrusted `src` head into a cone-scoped `max` cut | Refuse with `unpinned` |
+| Run a `max` cut with no `trust_cone` or an untrusted `src` head | Refuse with `unpinned` |
 | Combine two edges with `none` or `id` | Refuse with `no_head` |
 | Permute set insertion order | Joined head remains unchanged |
 

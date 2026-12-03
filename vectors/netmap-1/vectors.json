@@ -1,6 +1,8 @@
 {
   "distributive_law": true,
   "format": "netmap/1",
+  "independent_origins_admits": true,
+  "independent_origins_refuses_same_host": false,
   "netmap": {
     "candidate_pins": [
       "6f963ddcef912d0ca9523c93c4f3d86abc3b855ec9433486eaf8e6872775d200"
@@ -93,10 +95,27 @@
       "code": "forbidden_field"
     },
     {
+      "case": "forbidden_nested_pq_proof",
+      "code": "forbidden_field"
+    },
+    {
+      "case": "forbidden_via_group_deny",
+      "code": "forbidden_field"
+    },
+    {
+      "case": "bad_netmap_http_url",
+      "code": "bad_netmap"
+    },
+    {
+      "case": "bad_netmap_duplicate_relay",
+      "code": "bad_netmap"
+    },
+    {
       "case": "empty_projection",
       "code": "empty_projection"
     }
   ],
   "via_admits_both": true,
+  "via_refuses_empty": false,
   "via_refuses_single": false
 }
