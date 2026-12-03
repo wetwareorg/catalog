@@ -67,7 +67,7 @@ A graph (`|S_e| = |T_e| = 1`) and a tree (`%og/1`) are special cases.
 
 ### 0. Algebraic Environment (`T(Galois…Shannon…Wolfram)`)
 
-- **Join-Semilattice `(S, ⊔, ⊥)`**: Bottom `⊥ = (∅, ∅)`. Merge `G₁ ⊔ G₂ = (V₁ ∪ V₂, E₁ ∪ E₂)` by content-addressed `vid` and `eid`. Set union is associative, commutative, and idempotent (causal invariance / Wolfram confluence).
+- **Join-Semilattice `(S, ⊔, ⊥)`**: Bottom `⊥ = (∅, ∅)`. Merge `G₁ ⊔ G₂ = (V₁ ∪ V₂, E₁ ∪ E₂)` by content-addressed `vid` and `eid`.
 - **Galois Connection `(α_O, γ_O)`**: Concrete state (`O_⊤`) maps to an agent's observer projection `O(x)` (`O_⊥ ≺ O_len, O_par ≺ O_prof ≺ O_⊤`). A `Galois Machine` traversal operator reads only through `O` and emits only monotone joins (`G ≤ G ⊔ Δ`).
 - **Shannon Bound**: Hop propagation is bounded by topological entropy `h_top = log₂(d − 1)` (WET-153) and observational leakage `ε` (`W_O^ε`).
 - **Agent Split**: `Generator*` (Gödel Machine, `%GPU-RSI`) proposes `Δ` with witness; `Critic` (von Neumann SP1 RV32IM zkVM, `%CPU-web3`) runs `execute()` locally (P6) before proving and commits only `O(x)` + Groth16 proof.
