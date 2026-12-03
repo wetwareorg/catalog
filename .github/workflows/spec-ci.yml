@@ -37,8 +37,20 @@ jobs:
                 echo "$audit accepted invalid natural fixture: $fixture"
                 exit 1
               fi
-              printf '%s\n' "$output" | rg -q 'vector structure refused'
+              case "$output" in
+                *"vector structure refused"*) ;;
+                *)
+                  printf '%s\n' "$output" >&2
+                  exit 1
+                  ;;
+              esac
             done
           done
       - name: reject unfinished Lean proofs
-        run: if rg -n '\b(sorry|axiom)\b' lean --glob '*.lean'; then exit 1; fi
+        run: |
+          if grep -R -n -E --include='*.lean' '\b(sorry|axiom)\b' lean; then
+            exit 1
+          else
+            status=$?
+            test "$status" -eq 1
+          fi
