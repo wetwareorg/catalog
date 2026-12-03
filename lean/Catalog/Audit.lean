@@ -23,6 +23,7 @@ def lowerHex (value : String) (length : Nat) : Bool :=
 
 def checkGitRoots (value : Json) : Bool :=
   let step := value.getObjValD "step"
+  let stepHex := stringField step "hex"
   let roots := arrayField value "trie_roots"
   let counts := roots.toList.map (natField · "key_count")
   stringField value "format" == "git/1"
@@ -30,7 +31,8 @@ def checkGitRoots (value : Json) : Bool :=
     && lowerHex (stringField value "eid") 64
     && lowerHex (stringField value "root") 64
     && natField step "length" == 108
-    && lowerHex (stringField step "hex") 216
+    && lowerHex stepHex 216
+    && stepHex.toList.take 8 == "67697431".toList
     && lowerHex (stringField step "previous_root") 64
     && lowerHex (stringField step "delta_root") 64
     && lowerHex (stringField step "next_root") 64

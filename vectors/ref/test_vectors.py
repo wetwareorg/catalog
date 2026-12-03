@@ -32,6 +32,10 @@ class GoldenVectors(unittest.TestCase):
         git_schema = json.loads(
             (gen.ROOT / "vectors" / "git-1" / "schema.json").read_text()
         )
+        step_bytes = git_schema["$defs"]["step"]["properties"]["bytes"]
+        self.assertEqual(step_bytes["minLength"], 216)
+        self.assertEqual(step_bytes["maxLength"], 216)
+        self.assertEqual(step_bytes["pattern"], "^67697431[0-9a-f]{208}$")
         for endpoint in ("src", "tgt"):
             self.assertEqual(
                 git_schema["$defs"]["edge"]["properties"][endpoint]["minItems"], 1
@@ -73,6 +77,7 @@ class GoldenVectors(unittest.TestCase):
         vector = json.loads((gen.ROOT / "vectors/git-1/vectors.json").read_text())
         self.assertEqual(vector["step"]["length"], 108)
         self.assertEqual(len(bytes.fromhex(vector["step"]["hex"])), 108)
+        self.assertTrue(vector["step"]["hex"].startswith("67697431"))
         self.assertEqual(vector["delta_prev_reference"]["delta_contains_previous_vertex"], False)
         for law in ("associative", "commutative", "idempotent"):
             self.assertTrue(vector["join_laws"][law])

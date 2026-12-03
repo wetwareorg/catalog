@@ -77,7 +77,7 @@
           "type": "string",
           "minLength": 216,
           "maxLength": 216,
-          "pattern": "^[0-9a-f]{216}$"
+          "pattern": "^67697431[0-9a-f]{208}$"
         }
       },
       "required": ["bytes"],
