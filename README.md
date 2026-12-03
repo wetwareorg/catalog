@@ -28,7 +28,7 @@ Normative contract: [`docs/follow-agent-contract.md`](docs/follow-agent-contract
 
 | Repository | Role |
 |---|---|
-| [`wetwareorg/catalog`](https://github.com/wetwareorg/catalog) | Normative primitives (`git/1`, `bit/1`, `port/1`), Lean 4 proofs, and golden vectors |
+| [`wetwareorg/catalog`](https://github.com/wetwareorg/catalog) | Normative primitives (`git/1`, `bit/1`, `port/1`, `netmap/1`), Lean 4 proofs, and golden vectors |
 | [`wetwareorg/web`](https://github.com/wetwareorg/web) | Bounded `web1` shallow neural networks, Q30 `exact_forward`, `deep1`, `kline1`, `surface1`, `port1` |
 | [`wetwareorg/helix`](https://github.com/wetwareorg/helix) | Open-web `msg/1` reactor networking protocol and live endpoint (`getwetware.xyz`) |
 | [`wetwareorg/janeway`](https://github.com/wetwareorg/janeway) | Interactive falsification and sandboxed verification boundary |

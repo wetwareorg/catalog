@@ -25,7 +25,7 @@ Define the key-free `netmap/1` discovery/relay descriptor and the bounded distri
 ## Graph
 
 - ← [port-1.md](port-1.md)
-- → [../lean/AUDIT.md](../lean/AUDIT.md)
+- → [run-campaign.md](run-campaign.md)
 
 ## Composition
 
@@ -45,30 +45,58 @@ vectors = "vectors/netmap-1/vectors.json"
 
 ## Contraindications
 
-- Do not include OIDC identities, emails, node keys, key-expiry locks, `pq_proof`, or `deny` rules in `netmap/1` or grant policies (`forbidden_field`).
+- Do not include OIDC identities, emails, node keys, key-expiry locks, `pq_proof`, or `deny` rules anywhere in `netmap/1` (top-level or nested, including `via_groups` keys) or grant policies (`forbidden_field`).
+- Do not accept plaintext `http://`/`ws://`, embedded URL credentials, or duplicate mirror/relay IDs (`bad_netmap`).
 - Do not auto-enroll any `candidate_pins` entry into receiver `PORT_PINS` or `PORT_TRUST_CONE`.
-- Do not trust a blind relay to attest validity; P17 verification (BLAKE3 trie proofs + local Q30 `web1` replay) always runs at the receiver.
+- Do not trust a blind relay to attest validity; P5 receiver verification (BLAKE3 trie proofs + local Q30 `web1` replay + independent-origin agreement) always runs at the receiver.
 
 ## Algorithm
 
-The canonical `netmap/1` object has exact fields `{format, mirrors, relays, via_groups, candidate_pins}` with `format == "netmap/1"`. Its content address is `b3("netmap/1\0" || canonical_json(doc))`. Subgraph projection `project_netmap(doc, allowed_mirrors)` restricts `mirrors` and `via_groups` to the receiver's reachable view (`empty_projection` if empty).
+### Variables
 
-Local capability compilation pairs deny-by-default additive allow-only grants (`grantJoin = ∪`, bottom `∅`) with P16 delegation attenuation (`meet = ∩`). `lean/Catalog/Membrane.lean` proves `grant_assoc`, `grant_comm`, `grant_idem`, `grant_empty_left`, `meet_distributes_grant`, `grant_monotone`, `no_escalation`, and `via_requires_member` with zero `sorry` or `axiom`.
+```toml { type: notebook.cell }
+objective = "validate key-free mirror projections, distinct-origin via admission, and bounded distributive grants"
+
+[independent]
+doc = "netmap/1 JSON descriptor"
+allowed_mirrors = "receiver-reachable mirror IDs"
+grants = "local allow-only capability sets"
+
+[dependent]
+netmap_id = "BLAKE3-256 commitment to canonical netmap/1 JSON"
+projected = "presheaf restriction pi_v(doc)"
+attenuated = "meet-attenuated capability set"
+
+[controlled]
+max_candidates = 256
+max_pin_bytes = 65536
+min_independent_paths = 2
+```
+
+### Process
+
+The canonical `netmap/1` object has exact fields `{format, mirrors, relays, via_groups, candidate_pins}` with `format == "netmap/1"`. Validation recursively scans the JSON tree (up to bounded depth) for banned fields (`oidc`, `email`, `scim`, `node_key`, `key_expiry`, `pq_proof`, `sig`, `deny`) and refuses any match as `forbidden_field`. Mirror and relay URLs must be `https://` with non-empty hostname and zero credentials; mirror IDs, relay IDs, `via_groups` member lists, and `candidate_pins` (bounded to 256) must be unique (`bad_netmap` otherwise). Its content address is `b3("netmap/1\0" || canonical_json(doc))`. Subgraph projection `project_netmap(doc, allowed_mirrors)` restricts `mirrors`, `relays`, and `via_groups` to the receiver's reachable view (`empty_projection` if empty).
+
+`admits_via` fails closed on empty `via_groups` and requires at least one observed witness in every group; `admits_independent_origins` requires at least `min_independent_paths` (default `2`) distinct HTTPS origins. `LocalPinRegistry` separates untrusted `candidate_pins` (`advertise_candidate`, capped at `256` entries / `65,536` B, `too_large` on overflow) from locally admitted canonical `web1` pins (`admit_local_pin`).
+
+Local capability compilation pairs deny-by-default additive allow-only grants (`grantJoin = ∪`, bottom `∅`) with P16 delegation attenuation (`meet = ∩`). `lean/Catalog/Membrane.lean` proves the bounded distributive lattice laws (`grant_assoc`, `grant_comm`, `grant_idem`, `grant_empty_left/right`, `meet_empty_right`, `grant_absorb_meet`, `meet_absorb_grant`, `meet_distributes_grant`, `grant_distributes_meet`, `grant_monotone`, `no_escalation`), fail-closed `admitsViaGroups`, and TKA-class `PinRegistry` isolation with zero `sorry` or `axiom`.
 
 ## Citations
 
 | Pin | Claim used here | Boundary |
 |---|---|---|
 | `vectors/netmap-1/schema.json` & `vectors/ref/netmap1.py` | `netmap/1` schema, projection, and distributive grant checks | Authority for this version |
-| `lean/Catalog/Membrane.lean` | Machine-checked Lean 4 proofs of `(∪, ∩, ∅)` and `via` | Zero `sorry` / `axiom` |
+| `lean/Catalog/Membrane.lean` | Machine-checked Lean 4 proofs of `(∪, ∩, ∅)`, `admitsViaGroups`, and `PinRegistry` | Zero `sorry` / `axiom` |
 
 ## Falsification
 
 | Mutation | Expected break |
 |---|---|
-| Add `oidc`, `node_key`, `key_expiry`, `pq_proof`, or `deny` to a netmap | Refuse with `forbidden_field` |
+| Add `oidc`, `node_key`, `key_expiry`, `pq_proof`, or `deny` (top-level, nested, or as `via_groups` key) | Refuse with `forbidden_field` |
+| Supply `http://` URL, embedded URL credentials, or duplicate relay ID | Refuse with `bad_netmap` |
 | Project onto an empty mirror set | Refuse with `empty_projection` |
-| Omit a required `via` witness mirror | `admits_via` returns `false` |
+| Pass empty `via_groups` or omit a required `via` witness mirror | `admits_via` returns `false` |
+| Supply two mirrors sharing one HTTPS origin | `admits_independent_origins(..., 2)` returns `false` |
 | Check `(a ∪ b) ∩ c` vs `(a ∩ c) ∪ (b ∩ c)` | Equal for all capability sets |
 
 ## Licence

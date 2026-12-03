@@ -21,7 +21,7 @@ import port1
 
 class GoldenVectors(unittest.TestCase):
     def test_wire_schemas_are_closed_json_objects(self) -> None:
-        for name in ("git-1", "bit-1", "port-1"):
+        for name in ("git-1", "bit-1", "port-1", "netmap-1"):
             with self.subTest(system=name):
                 schema = json.loads(
                     (gen.ROOT / "vectors" / name / "schema.json").read_text()
@@ -86,6 +86,21 @@ class GoldenVectors(unittest.TestCase):
             [item["key_count"] for item in vector["trie_roots"]],
             [0, 1, 2, 5],
         )
+        proof_vec = vector["trie_proof"]
+        self.assertTrue(
+            git1.verify_proof(
+                bytes.fromhex(proof_vec["key"]),
+                [(s["side"], bytes.fromhex(s["sibling"])) for s in proof_vec["steps"]],
+                bytes.fromhex(proof_vec["root"]),
+            )
+        )
+        self.assertFalse(
+            git1.verify_proof(
+                bytes(32),
+                [(s["side"], bytes.fromhex(s["sibling"])) for s in proof_vec["steps"]],
+                bytes.fromhex(proof_vec["root"]),
+            )
+        )
         self.assertEqual(
             {item["code"] for item in vector["refusals"]},
             {
@@ -98,6 +113,7 @@ class GoldenVectors(unittest.TestCase):
                 "collision",
             },
         )
+        self.assertIn("D6_edge_collision", {item["case"] for item in vector["refusals"]})
         hidden_duplicate = next(
             item
             for item in vector["refusals"]
@@ -118,7 +134,14 @@ class GoldenVectors(unittest.TestCase):
             stamp = item["stamp"]
             self.assertTrue(item["ok"])
             self.assertIsNone(
-                bit1.verify(stamp, stamp["bits"], {challenge}, set())
+                bit1.verify(
+                    stamp,
+                    stamp["bits"],
+                    {challenge},
+                    set(),
+                    expected_scope="edge.demo",
+                    expected_payload=payload,
+                )
             )
             self.assertEqual(
                 bit1.leading_zero_bits(bytes.fromhex(item["work"])),
@@ -139,8 +162,19 @@ class GoldenVectors(unittest.TestCase):
             {item["code"] for item in vector["refusals"]},
             {"bad_stamp", "weak_stamp", "stamp_mismatch", "stale_challenge"},
         )
-        used = set()
+        used: set[bytes] = set()
         stamp = vector["minted"][0]["stamp"]
+        # Mismatched scope/payload must refuse without consuming challenge.
+        self.assertEqual(
+            bit1.verify(stamp, 0, {challenge}, used, expected_scope="wrong.scope"),
+            "stamp_mismatch",
+        )
+        self.assertEqual(len(used), 0)
+        self.assertEqual(
+            bit1.verify(stamp, 0, {challenge}, used, expected_payload=bytes(32)),
+            "stamp_mismatch",
+        )
+        self.assertEqual(len(used), 0)
         self.assertIsNone(bit1.verify(stamp, stamp["bits"], {challenge}, used))
         self.assertEqual(
             bit1.verify(stamp, stamp["bits"], {challenge}, used),
@@ -186,14 +220,17 @@ class GoldenVectors(unittest.TestCase):
             vector["matching_sender_weights"]["head"],
             vector["heads"]["cat"]["head"],
         )
+        self.assertTrue(vector["replay_by_src_head"]["same_as_edge_id_lookup"])
         self.assertEqual(
             port1.sha256(bytes.fromhex(vector["pin_blob_hex"])).hex(),
             vector["iface"],
         )
         self.assertEqual(
             {item["code"] for item in vector["refusals"]},
-            {"bad_weight", "combine_conflict", "root_mismatch", "unpinned", "no_head"},
+            {"bad_weight", "combine_conflict", "root_mismatch", "unpinned", "no_head", "collision"},
         )
+        with self.assertRaises(ValueError):
+            port1.Edge(bytes(32), bytes(32), bytes(32), bytes(32), True)
 
     def test_netmap_projection_and_distributive_grant_lattice(self) -> None:
         vector = json.loads((gen.ROOT / "vectors/netmap-1/vectors.json").read_text())
@@ -203,14 +240,30 @@ class GoldenVectors(unittest.TestCase):
             {"format", "mirrors", "relays", "via_groups", "candidate_pins"},
         )
         self.assertFalse(schema["additionalProperties"])
+        if jsonschema is not None:
+            jsonschema.Draft202012Validator(schema).validate(vector["netmap"])
+            jsonschema.Draft202012Validator(schema).validate(vector["projected_offline"])
         self.assertEqual(netmap1.netmap_id(vector["netmap"]).hex(), vector["netmap_id"])
         self.assertTrue(vector["distributive_law"])
         self.assertTrue(vector["via_admits_both"])
         self.assertFalse(vector["via_refuses_single"])
+        self.assertFalse(vector["via_refuses_empty"])
+        self.assertTrue(vector["independent_origins_admits"])
+        self.assertFalse(vector["independent_origins_refuses_same_host"])
         self.assertEqual(
             {item["code"] for item in vector["refusals"]},
-            {"forbidden_field", "empty_projection"},
+            {"forbidden_field", "bad_netmap", "empty_projection"},
         )
+        registry = netmap1.LocalPinRegistry()
+        luma_hex = port1.sha256(gen.web1.LUMA_WEB1).hex()
+        registry.advertise_candidate(luma_hex, gen.web1.LUMA_WEB1)
+        self.assertIn(luma_hex, registry.candidates)
+        self.assertNotIn(luma_hex, registry.active_pins)
+        registry.admit_local_pin(luma_hex, gen.web1.LUMA_WEB1)
+        self.assertIn(luma_hex, registry.active_pins)
+        with self.assertRaises(netmap1.Refusal) as ctx:
+            registry.advertise_candidate("00" * 32, b"x" * (netmap1.MAX_PIN_BYTES + 1))
+        self.assertEqual(ctx.exception.code, "too_large")
 
 
 if __name__ == "__main__":

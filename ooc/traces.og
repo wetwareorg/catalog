@@ -6,7 +6,7 @@ domain: catalog|trace|merkle
 scope: all
 catalogue-version: 2
 governs: docs/follow-agent-contract.md
-checksum: sha256:f547ebdbe389ca30ed50dd12b5fb2668c705f6e09756a6c66e9b614bec30b66e
+checksum: sha256:f26d2e39d43b191f1a4ae4a8c9c9ed29eb9829b356f13c0fae30c1d3c3ec2b31
 ::end
 
 ::schema
@@ -25,7 +25,8 @@ seal | stage | all | 0.95 | og-root, merkle, context-tree, web3, rulebook
 dah-2 | stage | all | 0.99 | join-semilattice, dah, og-dah, observer, ox, sp1, vkey
 git-1 | stage | all | 0.99 | blake3, merkle-crdt, git-1, rank, join, vectors
 bit-1 | stage | all | 0.99 | hashcash, edge-stamp, bit-1, challenge, work
-port-1 | stage | all | 0.99 | flat-edge, shallow-interface, receiver-pin, port1, levels
+port-1 | stage | all | 0.99 | flat-edge, web1, q30-replay, receiver-pin, port1, trust-cone
+netmap-1 | stage | all | 0.99 | netmap, mirror, blind-relay, via-groups, grant-lattice, tka-split
 stop | assertion | all | 1.00 | endpoint, halt, sufficient
 __changelog | meta | all | 1.00 | changes, version
 ::end
@@ -156,15 +157,30 @@ BLAKE3 Hashcash edge stamps with the ownership ban. Endpoint is systems/bit-1.md
 
 ::node [id=port-1 type=stage confidence=0.99 scope=all updated=2026-12-03]
 ::dense
-flat-edge|receiver-pinned|shallow-interface|union|cat|max
+flat-edge|receiver-pinned|web1-q30|collision|union|cat|cone-scoped-max
 ::end
 ::full
-Flat port edges and receiver-side level combination. Endpoint is systems/port-1.md.
+Flat 129-byte port edges, canonical web1 Q30 replay, and fail-closed cone-scoped level combination. Endpoint is systems/port-1.md.
 ::end
 ::edges
 ->[:requires] systems/port-1.md
 ->[:requires] vectors/port-1/schema.json
 ->[:requires] vectors/port-1/vectors.json
+->[:precedes] netmap-1
+::end
+::end
+
+::node [id=netmap-1 type=stage confidence=0.99 scope=all updated=2026-12-03]
+::dense
+netmap-1|https-only|blind-relay|via-groups|distributive-grants|tka-split
+::end
+::full
+Key-free mirror/blind-relay projection, distinct-origin via verification, and bounded distributive grant lattice. Endpoint is systems/netmap-1.md.
+::end
+::edges
+->[:requires] systems/netmap-1.md
+->[:requires] vectors/netmap-1/schema.json
+->[:requires] vectors/netmap-1/vectors.json
 ->[:precedes] stop
 ::end
 ::end
@@ -181,11 +197,12 @@ on-fail: ->[:escalate] minimum
 ::end
 ::end
 
-::node [id=__changelog type=meta confidence=1.00 scope=all updated=2026-11-09]
+::node [id=__changelog type=meta confidence=1.00 scope=all updated=2026-12-03]
 ::changelog
 2026-11-09|added|node [minimum]|traces route
 2026-11-09|added|node [seal]|context tree Merkle root
 2026-12-01|added|node [dah-2]|join-semilattice::DAH schema, %og-dah/1 vectors, and CRITIC_VKEY registry (WET-162)
 2026-12-03|added|nodes [git-1, bit-1, port-1]|versioned git, edge Hashcash, and receiver-pinned port specs (WET-171)
+2026-12-03|added|node [netmap-1]|key-free netmap projection, distributive grant lattice, and P==NP hardening
 ::end
 ::end
