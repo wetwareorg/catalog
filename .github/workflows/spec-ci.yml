@@ -31,6 +31,27 @@ jobs:
           lake build
           lake exe crdt-audit ../vectors/git-1
           lake exe msg-audit ../vectors/git-1
+          lake exe transcript-audit ../vectors/transcript-1/valid.json
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          fixture_dir = Path("../vectors/transcript-1")
+          expected = json.loads((fixture_dir / "expected.json").read_text())
+          for name, code in sorted(expected.items()):
+              path = fixture_dir / name
+              result = subprocess.run(
+                  ["lake", "exe", "transcript-audit", str(path)],
+                  text=True,
+                  capture_output=True,
+              )
+              output = result.stdout + result.stderr
+              if result.returncode == 0 or f": {code}" not in output:
+                  raise SystemExit(
+                      f"{name}: expected refusal {code}, got: {output.strip()}"
+                  )
+          PY
           for fixture in fixtures/audit-missing-key-count fixtures/audit-nonnatural-key-count; do
             for audit in crdt-audit msg-audit; do
               if output=$(lake exe "$audit" "$fixture" 2>&1); then

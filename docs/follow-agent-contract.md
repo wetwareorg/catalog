@@ -977,6 +977,7 @@ Those Wikidata items and arXiv definitions remain distinct from `agent.skill`, `
 | [`systems/git-1.md`](../systems/git-1.md) | versioned BLAKE3 Merkle-CRDT DAH (`git/1`) beside unchanged `%og-dah/1` | no catalogue mutation; read-only specification and `vectors/git-1/` fixtures |
 | [`systems/bit-1.md`](../systems/bit-1.md) | receiver-challenged Hashcash edge admission (`bit/1`), outside the git/1 core | no catalogue mutation; read-only specification and `vectors/bit-1/` fixtures |
 | [`systems/port-1.md`](../systems/port-1.md) | flat receiver-pinned interface edges and shallow level combination (`port1`) | no catalogue mutation; read-only specification and `vectors/port-1/` fixtures |
+| [`systems/transcript-1.md`](../systems/transcript-1.md) | canonical append, refusal, and synchronization audit transcript (`git1-transcript/1`) | no catalogue mutation; read-only specification and `vectors/transcript-1/` fixtures |
 | [`systems/run-campaign.md`](../systems/run-campaign.md) | one campaign's scientific manifest, calibration, and handoff to the typed organization | no scientific file in this repository; executors append run stores outside it |
 
 - A system is not a skill and is not listed in §10. It originates nothing and admits nothing: §4 is untouched by anything written to a scratchpad or an act log, and a record in a `.bench` or `.trace` store is not a claim this file recognises.
@@ -985,7 +986,7 @@ Those Wikidata items and arXiv definitions remain distinct from `agent.skill`, `
 - The trace records acts, not evidence. The record has no tier, no study type, and no score. A `.trace` file is not a proposal and is not a bench. It is discarded with the run. The specification is `systems/record-traces.md`. That file also ramifies each structure DAG into one Merkle tree. The runtime falsifier decides it from that file and does not keep a second carrier list. That decision is pure and does not discharge §8.16.
 - The context seal commits one tree to one Merkle root. The root file is written outside this repository. It is not a bench store, not a trace store, and not ciphertext. The specification is `systems/seal-og.md`.
 - The rows of this table and the files `systems/*.md` are in bijection. That bijection is extension predicate E4. It is not a §8 predicate and it does not renumber them.
-- Eight systems, named here exactly. A specification not listed in this section is not part of this contract.
+- Nine systems, named here exactly. A specification not listed in this section is not part of this contract.
 
 ## Citations
 
