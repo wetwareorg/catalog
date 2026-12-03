@@ -5,6 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from blake3 import blake3
+
 try:
     import jsonschema
 except ImportError:
@@ -16,9 +18,43 @@ import bit1
 import gen
 import git1
 import port1
+import transcript1
 
 
 class GoldenVectors(unittest.TestCase):
+    def test_blake3_official_length_vectors(self) -> None:
+        vector = json.loads((gen.ROOT / "vectors/blake3/vectors.json").read_text())
+        for item in vector["vectors"]:
+            with self.subTest(length=item["length"]):
+                data = bytes(index % 251 for index in range(item["length"]))
+                self.assertEqual(blake3(data).hexdigest(), item["digest"])
+
+    def test_transcript_reference_fixtures(self) -> None:
+        fixture_dir = gen.ROOT / "vectors/transcript-1"
+        valid_path = fixture_dir / "valid.json"
+        transcript1.audit_file(valid_path)
+        expected = json.loads((fixture_dir / "expected.json").read_text())
+        for name, code in expected.items():
+            with self.subTest(fixture=name):
+                with self.assertRaises(transcript1.AuditError) as error:
+                    transcript1.audit_file(fixture_dir / name)
+                self.assertEqual(error.exception.code, code)
+
+    def test_transcript_schema_is_closed(self) -> None:
+        schema = json.loads(
+            (gen.ROOT / "vectors/transcript-1/schema.json").read_text()
+        )
+        self.assertIs(schema["additionalProperties"], False)
+        for definition in schema["$defs"].values():
+            if definition.get("type") == "object":
+                self.assertIs(definition["additionalProperties"], False)
+        if jsonschema is not None:
+            validator = jsonschema.Draft202012Validator(schema)
+            directory = gen.ROOT / "vectors/transcript-1"
+            for path in (directory / "valid.json", *directory.glob("negative-*.json")):
+                with self.subTest(fixture=path.name):
+                    self.assertTrue(validator.is_valid(json.loads(path.read_text())))
+
     def test_wire_schemas_are_closed_json_objects(self) -> None:
         for name in ("git-1", "bit-1", "port-1"):
             with self.subTest(system=name):

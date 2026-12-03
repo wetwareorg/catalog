@@ -1,6 +1,6 @@
 name = "catalog"
 version = "0.1.0"
-defaultTargets = ["Catalog", "crdt-audit", "msg-audit"]
+defaultTargets = ["Catalog", "crdt-audit", "msg-audit", "transcript-audit"]
 
 [[lean_lib]]
 name = "Catalog"
@@ -12,3 +12,7 @@ root = "CrdtAudit"
 [[lean_exe]]
 name = "msg-audit"
 root = "MsgAudit"
+
+[[lean_exe]]
+name = "transcript-audit"
+root = "TranscriptAudit"

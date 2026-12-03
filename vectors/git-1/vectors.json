@@ -1,4 +1,519 @@
 {
+  "audit_inputs": {
+    "delta": {
+      "edges": [
+        {
+          "eid": "bf7b8b08570b03fc801257ef0b2762502e268dad41093ae8ad8c1206af329d21",
+          "label": "supports",
+          "proof": "0101010101010101010101010101010101010101010101010101010101010101",
+          "src": [
+            {
+              "rank": 1,
+              "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+            }
+          ],
+          "tgt": [
+            {
+              "rank": 2,
+              "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+            }
+          ]
+        },
+        {
+          "eid": "e7e8f7d8d691dd17444edd5caa326672ce304548a21f4765179dcdeac476115a",
+          "label": "supports",
+          "proof": "0202020202020202020202020202020202020202020202020202020202020202",
+          "src": [
+            {
+              "rank": 2,
+              "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+            }
+          ],
+          "tgt": [
+            {
+              "rank": 3,
+              "vid": "0de9ee4e2d1188236f4e76193661310c12497bf14fa4168fbee62131db86ca95"
+            }
+          ]
+        },
+        {
+          "eid": "12f2e5d9533cb942eadfab2639b63c7bea436e2f495b969cb13c5b97ec921e08",
+          "label": "supports",
+          "proof": "0303030303030303030303030303030303030303030303030303030303030303",
+          "src": [
+            {
+              "rank": 3,
+              "vid": "0de9ee4e2d1188236f4e76193661310c12497bf14fa4168fbee62131db86ca95"
+            }
+          ],
+          "tgt": [
+            {
+              "rank": 4,
+              "vid": "637dedd4e89e736a9b6f48f215b16f53032494e5b63cfad912d0dc7bdfef0f57"
+            }
+          ]
+        }
+      ],
+      "vertices": [
+        {
+          "id": "gamma:3",
+          "payload": "2222222222222222222222222222222222222222222222222222222222222222",
+          "rank": 2,
+          "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+        },
+        {
+          "id": "delta:4",
+          "payload": "3333333333333333333333333333333333333333333333333333333333333333",
+          "rank": 3,
+          "vid": "0de9ee4e2d1188236f4e76193661310c12497bf14fa4168fbee62131db86ca95"
+        },
+        {
+          "id": "epsilon:5",
+          "payload": "4444444444444444444444444444444444444444444444444444444444444444",
+          "rank": 4,
+          "vid": "637dedd4e89e736a9b6f48f215b16f53032494e5b63cfad912d0dc7bdfef0f57"
+        }
+      ]
+    },
+    "duplicate_before_join": {
+      "delta": {
+        "edges": [
+          {
+            "eid": "ff125d5a23ebcd9afcc5a0d1e64425a18be2a95e84dc6beeb50e1f2ff316fcf5",
+            "label": "same-eid",
+            "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+            "src": [
+              {
+                "rank": 0,
+                "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+              },
+              {
+                "rank": 1,
+                "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+              }
+            ],
+            "tgt": [
+              {
+                "rank": 2,
+                "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+              }
+            ]
+          }
+        ],
+        "vertices": []
+      },
+      "left": {
+        "edges": [
+          {
+            "eid": "ff125d5a23ebcd9afcc5a0d1e64425a18be2a95e84dc6beeb50e1f2ff316fcf5",
+            "label": "same-eid",
+            "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+            "src": [
+              {
+                "rank": 1,
+                "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+              },
+              {
+                "rank": 0,
+                "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+              }
+            ],
+            "tgt": [
+              {
+                "rank": 2,
+                "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+              }
+            ]
+          }
+        ],
+        "vertices": [
+          {
+            "id": "alpha:1",
+            "payload": "0000000000000000000000000000000000000000000000000000000000000000",
+            "rank": 0,
+            "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+          },
+          {
+            "id": "beta:2",
+            "payload": "1111111111111111111111111111111111111111111111111111111111111111",
+            "rank": 1,
+            "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+          },
+          {
+            "id": "gamma:3",
+            "payload": "2222222222222222222222222222222222222222222222222222222222222222",
+            "rank": 2,
+            "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+          }
+        ]
+      }
+    },
+    "full": {
+      "edges": [
+        {
+          "eid": "0227bc47dcb46a53f2b5b62a85f392d34fc8bb674d1fd1c80222a0b7dcebf41b",
+          "label": "links",
+          "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+          "src": [
+            {
+              "rank": 0,
+              "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+            }
+          ],
+          "tgt": [
+            {
+              "rank": 1,
+              "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+            }
+          ]
+        },
+        {
+          "eid": "bf7b8b08570b03fc801257ef0b2762502e268dad41093ae8ad8c1206af329d21",
+          "label": "supports",
+          "proof": "0101010101010101010101010101010101010101010101010101010101010101",
+          "src": [
+            {
+              "rank": 1,
+              "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+            }
+          ],
+          "tgt": [
+            {
+              "rank": 2,
+              "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+            }
+          ]
+        },
+        {
+          "eid": "e7e8f7d8d691dd17444edd5caa326672ce304548a21f4765179dcdeac476115a",
+          "label": "supports",
+          "proof": "0202020202020202020202020202020202020202020202020202020202020202",
+          "src": [
+            {
+              "rank": 2,
+              "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+            }
+          ],
+          "tgt": [
+            {
+              "rank": 3,
+              "vid": "0de9ee4e2d1188236f4e76193661310c12497bf14fa4168fbee62131db86ca95"
+            }
+          ]
+        },
+        {
+          "eid": "12f2e5d9533cb942eadfab2639b63c7bea436e2f495b969cb13c5b97ec921e08",
+          "label": "supports",
+          "proof": "0303030303030303030303030303030303030303030303030303030303030303",
+          "src": [
+            {
+              "rank": 3,
+              "vid": "0de9ee4e2d1188236f4e76193661310c12497bf14fa4168fbee62131db86ca95"
+            }
+          ],
+          "tgt": [
+            {
+              "rank": 4,
+              "vid": "637dedd4e89e736a9b6f48f215b16f53032494e5b63cfad912d0dc7bdfef0f57"
+            }
+          ]
+        }
+      ],
+      "vertices": [
+        {
+          "id": "alpha:1",
+          "payload": "0000000000000000000000000000000000000000000000000000000000000000",
+          "rank": 0,
+          "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+        },
+        {
+          "id": "beta:2",
+          "payload": "1111111111111111111111111111111111111111111111111111111111111111",
+          "rank": 1,
+          "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+        },
+        {
+          "id": "gamma:3",
+          "payload": "2222222222222222222222222222222222222222222222222222222222222222",
+          "rank": 2,
+          "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+        },
+        {
+          "id": "delta:4",
+          "payload": "3333333333333333333333333333333333333333333333333333333333333333",
+          "rank": 3,
+          "vid": "0de9ee4e2d1188236f4e76193661310c12497bf14fa4168fbee62131db86ca95"
+        },
+        {
+          "id": "epsilon:5",
+          "payload": "4444444444444444444444444444444444444444444444444444444444444444",
+          "rank": 4,
+          "vid": "637dedd4e89e736a9b6f48f215b16f53032494e5b63cfad912d0dc7bdfef0f57"
+        }
+      ]
+    },
+    "previous": {
+      "edges": [
+        {
+          "eid": "0227bc47dcb46a53f2b5b62a85f392d34fc8bb674d1fd1c80222a0b7dcebf41b",
+          "label": "links",
+          "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+          "src": [
+            {
+              "rank": 0,
+              "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+            }
+          ],
+          "tgt": [
+            {
+              "rank": 1,
+              "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+            }
+          ]
+        }
+      ],
+      "vertices": [
+        {
+          "id": "alpha:1",
+          "payload": "0000000000000000000000000000000000000000000000000000000000000000",
+          "rank": 0,
+          "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+        },
+        {
+          "id": "beta:2",
+          "payload": "1111111111111111111111111111111111111111111111111111111111111111",
+          "rank": 1,
+          "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+        }
+      ]
+    },
+    "refusals": {
+      "collision": {
+        "digest": "constant_cc",
+        "graph": {
+          "edges": [],
+          "vertices": [
+            {
+              "id": "alpha:1",
+              "payload": "0000000000000000000000000000000000000000000000000000000000000000",
+              "rank": 0,
+              "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+            },
+            {
+              "id": "collision:other",
+              "payload": "9999999999999999999999999999999999999999999999999999999999999999",
+              "rank": 9,
+              "vid": "267e7df63e0ecc7279faa362747d3d2b29190c76e67eb35d7351f3345e20d978"
+            }
+          ]
+        }
+      },
+      "empty_sources": {
+        "graph": {
+          "edges": [
+            {
+              "eid": "51ea441bfbb61cbfcb3e8d3074434e516833a9bc21c0a239a4bc0e5097a275a5",
+              "label": "empty",
+              "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+              "src": [],
+              "tgt": [
+                {
+                  "rank": 0,
+                  "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+                }
+              ]
+            }
+          ],
+          "vertices": [
+            {
+              "id": "alpha:1",
+              "payload": "0000000000000000000000000000000000000000000000000000000000000000",
+              "rank": 0,
+              "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+            }
+          ]
+        }
+      },
+      "empty_targets": {
+        "graph": {
+          "edges": [
+            {
+              "eid": "533f95ea4a3ec79e80e4a89f7a9736be5125ae8ce271ff048481bd17633ec68c",
+              "label": "empty",
+              "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+              "src": [
+                {
+                  "rank": 0,
+                  "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+                }
+              ],
+              "tgt": []
+            }
+          ],
+          "vertices": [
+            {
+              "id": "alpha:1",
+              "payload": "0000000000000000000000000000000000000000000000000000000000000000",
+              "rank": 0,
+              "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+            }
+          ]
+        }
+      },
+      "rank_mismatch": {
+        "graph": {
+          "edges": [
+            {
+              "eid": "7eb1e4b0afeca7a8b1e31865cd1448dc57073caa8775e7453fbe26f4cb435b52",
+              "label": "wrong-rank",
+              "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+              "src": [
+                {
+                  "rank": 0,
+                  "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+                }
+              ],
+              "tgt": [
+                {
+                  "rank": 7,
+                  "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+                }
+              ]
+            }
+          ],
+          "vertices": [
+            {
+              "id": "alpha:1",
+              "payload": "0000000000000000000000000000000000000000000000000000000000000000",
+              "rank": 0,
+              "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+            },
+            {
+              "id": "beta:2",
+              "payload": "1111111111111111111111111111111111111111111111111111111111111111",
+              "rank": 1,
+              "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+            }
+          ]
+        }
+      },
+      "rank_violation": {
+        "graph": {
+          "edges": [
+            {
+              "eid": "7b412151e2babf2b7d73933cdd07c114f7748ec7016ff36cf4b03f8fba9efbd2",
+              "label": "equal",
+              "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+              "src": [
+                {
+                  "rank": 1,
+                  "vid": "6fb854aa73a51440a89ec732a1c6955ab6b9dd0cc6a6aff0939fbc194ca1b6f7"
+                }
+              ],
+              "tgt": [
+                {
+                  "rank": 1,
+                  "vid": "3ba791c8726697ed09751412ef5d9e7d891180b3b4938ef79421ec397a947e9d"
+                }
+              ]
+            }
+          ],
+          "vertices": [
+            {
+              "id": "rank:a",
+              "payload": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+              "rank": 1,
+              "vid": "6fb854aa73a51440a89ec732a1c6955ab6b9dd0cc6a6aff0939fbc194ca1b6f7"
+            },
+            {
+              "id": "rank:b",
+              "payload": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+              "rank": 1,
+              "vid": "3ba791c8726697ed09751412ef5d9e7d891180b3b4938ef79421ec397a947e9d"
+            }
+          ]
+        }
+      },
+      "unknown_vertex": {
+        "graph": {
+          "edges": [
+            {
+              "eid": "2fc63c05f83acfa65198a269323ca5a7fcbb0927159b6bb3a26c3474da52ae4e",
+              "label": "unknown",
+              "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+              "src": [
+                {
+                  "rank": 0,
+                  "vid": "7777777777777777777777777777777777777777777777777777777777777777"
+                }
+              ],
+              "tgt": [
+                {
+                  "rank": 1,
+                  "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+                }
+              ]
+            }
+          ],
+          "vertices": [
+            {
+              "id": "beta:2",
+              "payload": "1111111111111111111111111111111111111111111111111111111111111111",
+              "rank": 1,
+              "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+            }
+          ]
+        }
+      },
+      "unsorted_or_dup": {
+        "graph": {
+          "edges": [
+            {
+              "eid": "ebaad6ee45a3d8cdf66dd5b63d8adced94e27787627c61f26ee43671c06c9715",
+              "label": "unsorted",
+              "proof": "0000000000000000000000000000000000000000000000000000000000000000",
+              "src": [
+                {
+                  "rank": 1,
+                  "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+                },
+                {
+                  "rank": 0,
+                  "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+                }
+              ],
+              "tgt": [
+                {
+                  "rank": 2,
+                  "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+                }
+              ]
+            }
+          ],
+          "vertices": [
+            {
+              "id": "alpha:1",
+              "payload": "0000000000000000000000000000000000000000000000000000000000000000",
+              "rank": 0,
+              "vid": "84ba6f82195e3af8a7bcdaa33cbb39c02a9e8cb54d5ab7a70753a1ff686e7000"
+            },
+            {
+              "id": "beta:2",
+              "payload": "1111111111111111111111111111111111111111111111111111111111111111",
+              "rank": 1,
+              "vid": "b69ae940e17d60cd464af7042b67de891d86d4990df77841b0f1dc48c0e3970e"
+            },
+            {
+              "id": "gamma:3",
+              "payload": "2222222222222222222222222222222222222222222222222222222222222222",
+              "rank": 2,
+              "vid": "a3cf0549a07c4bb71395ab7f0b4aa97b36a169113c3cdc2b50978b4eaf6221f7"
+            }
+          ]
+        }
+      }
+    }
+  },
   "delta_prev_reference": {
     "delta_contains_previous_vertex": false,
     "joined_root": "84f10eb8c87a2c18ed88ce62a3ece23de4156d1430d86dfd000aef3b09d01d0e",
