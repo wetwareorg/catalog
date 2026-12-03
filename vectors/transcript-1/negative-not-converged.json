@@ -1,0 +1,173 @@
+{
+  "catalog": "cebd9f8fd0174d368ae644d744f639f025dad0d6",
+  "events": [
+    {
+      "challenge": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "delta": {
+        "edges": [
+          {
+            "eid": "b6937670cece740849b32cdb094a5534b999d5574d3efe99f80ce5c00abc6c15",
+            "label": "A:edge",
+            "proof": "1212121212121212121212121212121212121212121212121212121212121212",
+            "src": [
+              {
+                "rank": 0,
+                "vid": "9347c4e5d98987ddfa14deb949cd4b48485b1e4cef9c5eb1d5f909181b1f9ad5"
+              }
+            ],
+            "tgt": [
+              {
+                "rank": 1,
+                "vid": "a010ffd5dcdeae5ecda1df42cb97b83999015cefa489e24f524c76154c4ab5aa"
+              }
+            ]
+          }
+        ],
+        "vertices": [
+          {
+            "id": "A:0",
+            "payload": "1010101010101010101010101010101010101010101010101010101010101010",
+            "rank": 0,
+            "vid": "9347c4e5d98987ddfa14deb949cd4b48485b1e4cef9c5eb1d5f909181b1f9ad5"
+          },
+          {
+            "id": "A:1",
+            "payload": "1111111111111111111111111111111111111111111111111111111111111111",
+            "rank": 1,
+            "vid": "a010ffd5dcdeae5ecda1df42cb97b83999015cefa489e24f524c76154c4ab5aa"
+          }
+        ]
+      },
+      "delta_root": "1899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab6",
+      "kind": "append",
+      "mirror": "A",
+      "previous_root": "36de06256736a1f7df5e3d00bdb4a95a6c5d59300871d468fa59a536ecabe234",
+      "root": "1899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab6",
+      "stamp": {
+        "bits": 8,
+        "challenge": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "counter": 36,
+        "payload": "1899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab6",
+        "scope": "transcript.demo"
+      },
+      "step": "6769743136de06256736a1f7df5e3d00bdb4a95a6c5d59300871d468fa59a536ecabe2341899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab61899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab60000000000000001"
+    },
+    {
+      "challenge": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "delta": {
+        "edges": [
+          {
+            "eid": "9d80ddafd95a7969b56ec453a0aa67d16ed40ab573f54161da8cd88731615fdf",
+            "label": "B:edge",
+            "proof": "2222222222222222222222222222222222222222222222222222222222222222",
+            "src": [
+              {
+                "rank": 0,
+                "vid": "e2fbe32c8172dfeafc80a7e8f22071fcf50d7ca3754d9c1e659671388a55d556"
+              }
+            ],
+            "tgt": [
+              {
+                "rank": 1,
+                "vid": "692f030420d15930ca57c6e5ba728d21c02b59656bcaa7a91d5592b161903288"
+              }
+            ]
+          }
+        ],
+        "vertices": [
+          {
+            "id": "B:0",
+            "payload": "2020202020202020202020202020202020202020202020202020202020202020",
+            "rank": 0,
+            "vid": "e2fbe32c8172dfeafc80a7e8f22071fcf50d7ca3754d9c1e659671388a55d556"
+          },
+          {
+            "id": "B:1",
+            "payload": "2121212121212121212121212121212121212121212121212121212121212121",
+            "rank": 1,
+            "vid": "692f030420d15930ca57c6e5ba728d21c02b59656bcaa7a91d5592b161903288"
+          }
+        ]
+      },
+      "delta_root": "28939560635567469ab4cbd88a3c716d8ebf8e2d42cba59e4f7e42eb95ce43b3",
+      "kind": "append",
+      "mirror": "B",
+      "previous_root": "36de06256736a1f7df5e3d00bdb4a95a6c5d59300871d468fa59a536ecabe234",
+      "root": "28939560635567469ab4cbd88a3c716d8ebf8e2d42cba59e4f7e42eb95ce43b3",
+      "stamp": {
+        "bits": 8,
+        "challenge": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "counter": 57,
+        "payload": "28939560635567469ab4cbd88a3c716d8ebf8e2d42cba59e4f7e42eb95ce43b3",
+        "scope": "transcript.demo"
+      },
+      "step": "6769743136de06256736a1f7df5e3d00bdb4a95a6c5d59300871d468fa59a536ecabe23428939560635567469ab4cbd88a3c716d8ebf8e2d42cba59e4f7e42eb95ce43b328939560635567469ab4cbd88a3c716d8ebf8e2d42cba59e4f7e42eb95ce43b30000000000000001"
+    },
+    {
+      "challenge": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "code": "stale_challenge",
+      "delta": {
+        "edges": [
+          {
+            "eid": "b6937670cece740849b32cdb094a5534b999d5574d3efe99f80ce5c00abc6c15",
+            "label": "A:edge",
+            "proof": "1212121212121212121212121212121212121212121212121212121212121212",
+            "src": [
+              {
+                "rank": 0,
+                "vid": "9347c4e5d98987ddfa14deb949cd4b48485b1e4cef9c5eb1d5f909181b1f9ad5"
+              }
+            ],
+            "tgt": [
+              {
+                "rank": 1,
+                "vid": "a010ffd5dcdeae5ecda1df42cb97b83999015cefa489e24f524c76154c4ab5aa"
+              }
+            ]
+          }
+        ],
+        "vertices": [
+          {
+            "id": "A:0",
+            "payload": "1010101010101010101010101010101010101010101010101010101010101010",
+            "rank": 0,
+            "vid": "9347c4e5d98987ddfa14deb949cd4b48485b1e4cef9c5eb1d5f909181b1f9ad5"
+          },
+          {
+            "id": "A:1",
+            "payload": "1111111111111111111111111111111111111111111111111111111111111111",
+            "rank": 1,
+            "vid": "a010ffd5dcdeae5ecda1df42cb97b83999015cefa489e24f524c76154c4ab5aa"
+          }
+        ]
+      },
+      "delta_root": "1899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab6",
+      "kind": "refuse",
+      "mirror": "A",
+      "previous_root": "1899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab6",
+      "root": "1899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab6",
+      "stamp": {
+        "bits": 8,
+        "challenge": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "counter": 36,
+        "payload": "1899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab6",
+        "scope": "transcript.demo"
+      },
+      "step": "676974311899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab61899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab61899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab60000000000000001"
+    },
+    {
+      "from": "A",
+      "kind": "sync",
+      "previous_root": "28939560635567469ab4cbd88a3c716d8ebf8e2d42cba59e4f7e42eb95ce43b3",
+      "root": "d316f8d12ca40b355513c6bd127649f81521cc4f21da4694a286992db52550d7",
+      "to": "B"
+    }
+  ],
+  "format": "git1-transcript/1",
+  "min_bits": 8,
+  "mirrors": {
+    "A": "1899db4c626e5516bb6211bd05c17ad80381af936de38e364d07979f7af80ab6",
+    "B": "d316f8d12ca40b355513c6bd127649f81521cc4f21da4694a286992db52550d7"
+  },
+  "scope": "transcript.demo"
+}

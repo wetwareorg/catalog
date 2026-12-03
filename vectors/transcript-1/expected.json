@@ -1,0 +1,11 @@
+{
+  "negative-not-converged.json": "mismatch",
+  "negative-payload-mismatch.json": "stamp_mismatch",
+  "negative-reused-challenge.json": "stale_challenge",
+  "negative-weak-stamp.json": "weak_stamp",
+  "negative-wrong-previous-root.json": "root_mismatch",
+  "negative-wrong-refuse-code.json": "stale_challenge",
+  "negative-wrong-root.json": "root_mismatch",
+  "negative-wrong-step.json": "bad_head",
+  "negative-wrong-sync-root.json": "root_mismatch"
+}

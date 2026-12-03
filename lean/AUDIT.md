@@ -2,7 +2,7 @@
 
 `type: evaluation.note` · non-normative. The normative byte formats remain in the registered system specifications.
 
-Two Lean executables read the generated git/1 vectors and check the shape of roots and transition bytes.
+Three Lean executables recompute the generated git/1, bit/1, BLAKE3, and transcript vectors.
 
 ## Specification
 
@@ -10,11 +10,11 @@ Two Lean executables read the generated git/1 vectors and check the shape of roo
 {
   "id": "lean/AUDIT.md",
   "type": "evaluation.note",
-  "role": "describe the structure-only Lean vector auditors",
-  "reads": ["../vectors/git-1/vectors.json", "Catalog/Audit.lean"],
+  "role": "describe the Lean vector auditors",
+  "reads": ["../vectors/git-1/vectors.json", "../vectors/bit-1/vectors.json", "../vectors/blake3/vectors.json", "../vectors/transcript-1/"],
   "writes": [],
-  "must": ["pin Lean v4.35.0", "distinguish structural checks from hash recomputation"],
-  "check": ["lake build", "crdt-audit", "msg-audit"]
+  "must": ["pin Lean v4.35.0", "recompute BLAKE3 roots, stamps, and transcript events"],
+  "check": ["lake build", "crdt-audit", "msg-audit", "transcript-audit"]
 }
 ```
 
@@ -27,19 +27,20 @@ Two Lean executables read the generated git/1 vectors and check the shape of roo
 
 ```toml { type: notebook.cell }
 toolchain = "leanprover/lean4:v4.35.0"
-executables = ["crdt-audit", "msg-audit"]
+executables = ["crdt-audit", "msg-audit", "transcript-audit"]
 default_vectors = "../vectors/git-1"
-checks = ["hex root shape", "108-byte step shape", "closed message refusal"]
+checks = ["BLAKE3 vectors", "git/1 hashes and D1-D6 refusals", "bit/1 work and leading-zero bits", "git1-transcript/1 events"]
 ```
 
 ## Indications
 
 - Run `cd lean && lake exe crdt-audit ../vectors/git-1`.
 - Run `cd lean && lake exe msg-audit ../vectors/git-1`.
+- Run `cd lean && lake exe transcript-audit ../vectors/transcript-1/valid.json`.
 
 ## Contraindications
 
-- The auditors check vector structure, not BLAKE3 outputs.
+- The auditors recompute the specified byte formats from the checked-in inputs.
 - They do not replace the Python reference-vector tests.
 
 ## Algorithm
@@ -47,18 +48,18 @@ checks = ["hex root shape", "108-byte step shape", "closed message refusal"]
 ### Variables
 
 ```toml { type: notebook.cell }
-objective = "refuse malformed git/1 root vectors"
+objective = "recompute git/1, bit/1, and transcript vector semantics"
 
 [independent]
-directory = "vectors/git-1"
-executable = "crdt-audit | msg-audit"
+directories = ["vectors/git-1", "vectors/bit-1", "vectors/blake3", "vectors/transcript-1"]
+executables = ["crdt-audit", "msg-audit", "transcript-audit"]
 
 [dependent]
-result = "ok | error"
-shape = "lowercase roots and fixed step length"
+result = "ok | error with catalog refusal code"
+hashes = "recomputed by pure-Lean BLAKE3"
 
 [controlled]
-hashes = "opaque to Lean"
+inputs = "generated JSON fixtures"
 messages = "closed want/have/same/refuse constructors"
 ```
 
@@ -67,9 +68,9 @@ messages = "closed want/have/same/refuse constructors"
 ```mermaid { type: notebook.cell }
 stateDiagram-v2
     [*] --> ReadVectors
-    ReadVectors --> Refuse: invalid JSON or shape
+    ReadVectors --> Refuse: invalid JSON, hash, stamp, or event
     ReadVectors --> CheckMessages: msg-audit
-    ReadVectors --> Accept: crdt-audit
+    ReadVectors --> Accept: hashes and semantics match
     CheckMessages --> Accept: closed constructors
     Accept --> [*]
     Refuse --> [*]
@@ -77,21 +78,23 @@ stateDiagram-v2
 
 ```mermaid { type: notebook.cell }
 flowchart LR
-    V[vectors/git-1] --> C[crdt-audit]
-    V --> M[msg-audit]
-    C --> R[shape result]
+    G[vectors/git-1] --> C[crdt-audit]
+    G --> M[msg-audit]
+    T[vectors/transcript-1] --> A[transcript-audit]
+    C --> R[semantic result]
     M --> R
+    A --> R
 ```
 
 ```csv { type: notebook.cell }
 operator,law
-controls,keep the hash functions uninterpreted
-design,parse and check the vector envelope
-transport,read vectors/git-1
-stopping,return an error on malformed shape
-search,read the caller-supplied vector directory
-filters,do not claim cryptographic recomputation
-recovery,report the failed structure check
+controls,recompute each digest and check its derived structures
+design,apply git/1 and bit/1 rules to supplied inputs
+transport,read vectors/git-1 and vectors/transcript-1
+stopping,return an error with the failing refusal code
+search,read the caller-supplied git vector directory
+filters,check BLAKE3 test inputs at the published lengths
+recovery,report the failed semantic check
 ```
 
 Symbolic reasoning. `type: sandbox.playground`.
@@ -119,11 +122,13 @@ def breakpoint := 64
 
 | Pin | Claim used here | Boundary |
 |---|---|---|
-| `lean/Catalog/Audit.lean` | Structure-only executable checks | Does not implement BLAKE3 |
+| `lean/Catalog/Blake3.lean` | Pure-Lean BLAKE3 implementation | Hashes are checked against the published vectors |
+| `lean/Catalog/Audit.lean` | git/1 and bit/1 vector recomputation | Reads generated reference inputs |
+| `lean/Catalog/Transcript.lean` | git1-transcript/1 event audit | Returns catalog refusal codes |
 
 ## Falsification
 
-Removing a root field or changing the step length makes `crdt-audit` reject the vector file.
+Changing a digest, stamp, transcript root, step, or refusal code makes the corresponding auditor reject the fixture.
 
 ## Licence
 

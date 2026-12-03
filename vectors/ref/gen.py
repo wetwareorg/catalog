@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+from blake3 import blake3
+
 from bit1 import leading_zero_bits, mint, verify, work
 from git1 import Edge as GitEdge
 from git1 import (
@@ -36,13 +38,48 @@ from port1 import (
     sha256,
 )
 import netmap1
+import transcript1
 import web1
 
 ROOT = Path(__file__).resolve().parents[2]
+BLAKE3_LENGTHS = (
+    0, 1, 1023, 1024, 1025, 2048, 2049, 3072, 3073, 4096, 4097,
+    5120, 5121, 6144, 6145, 7168, 7169, 8192, 8193, 16384, 31744, 102400,
+)
 
 
 def _hex(value: bytes) -> str:
     return value.hex()
+
+
+def graph_input(graph: Graph) -> dict:
+    return {
+        "vertices": [
+            {"id": vertex.id, "rank": vertex.rank, "payload": _hex(vertex.payload), "vid": _hex(vertex.vid())}
+            for vertex in graph.vertices
+        ],
+        "edges": [
+            {
+                "eid": _hex(edge.eid()),
+                "label": edge.label,
+                "proof": _hex(edge.proof),
+                "src": [{"rank": ref.rank, "vid": _hex(ref.vid)} for ref in edge.src],
+                "tgt": [{"rank": ref.rank, "vid": _hex(ref.vid)} for ref in edge.tgt],
+            }
+            for edge in graph.edges
+        ],
+    }
+
+
+def blake3_vectors() -> dict:
+    return {
+        "format": "blake3-test-vectors",
+        "input_pattern": "byte[i] = i mod 251",
+        "vectors": [
+            {"length": length, "digest": blake3(bytes(index % 251 for index in range(length))).hexdigest()}
+            for length in BLAKE3_LENGTHS
+        ],
+    }
 
 
 def _refusal(code: str, action) -> dict[str, str]:
@@ -206,6 +243,15 @@ def git_vectors() -> dict:
             ),
         },
     ]
+    refusal_inputs = {
+        "rank_violation": Graph(d1_vertices, (GitEdge("equal", (d1_refs[0],), (d1_refs[1],), zero),)),
+        "empty_sources": Graph((vertices[0],), (GitEdge("empty", (), (refs[0],), zero),)),
+        "empty_targets": Graph((vertices[0],), (GitEdge("empty", (refs[0],), (), zero),)),
+        "unknown_vertex": Graph((vertices[1],), (GitEdge("unknown", (Ref(bytes.fromhex("77" * 32), 0),), (refs[1],), zero),)),
+        "unsorted_or_dup": Graph(tuple(vertices[:3]), (GitEdge("unsorted", unsorted, (refs[2],), zero),)),
+        "rank_mismatch": Graph(tuple(vertices[:2]), (GitEdge("wrong-rank", (refs[0],), (Ref(refs[1].vid, 7),), zero),)),
+        "collision": Graph((vertices[0], Vertex("collision:other", 9, bytes.fromhex("99" * 32))), ()),
+    }
 
     all_vids = [ref.vid for ref in refs]
     v_trie_root = trie(all_vids)
@@ -214,6 +260,23 @@ def git_vectors() -> dict:
 
     return {
         "format": "git/1",
+        "audit_inputs": {
+            "full": graph_input(full),
+            "previous": graph_input(previous),
+            "delta": graph_input(delta),
+            "refusals": {
+                code: (
+                    {"graph": graph_input(graph), "digest": "constant_cc"}
+                    if code == "collision"
+                    else {"graph": graph_input(graph)}
+                )
+                for code, graph in refusal_inputs.items()
+            },
+            "duplicate_before_join": {
+                "left": graph_input(Graph(tuple(vertices[:3]), (hidden_unsorted_edge,))),
+                "delta": graph_input(Graph(edges=(sorted_duplicate_edge,))),
+            },
+        },
         "vid": _hex(vertices[0].vid()),
         "eid": _hex(edges[0].eid()),
         "trie_roots": [
@@ -278,6 +341,7 @@ def bit_vectors() -> dict:
     refusals = [
         {
             "case": "bad_stamp",
+            "input": {"stamp": {"scope": "edge.demo"}, "minimum": 0, "known": [_hex(challenge)], "used": []},
             **_refusal(
                 "bad_stamp",
                 lambda: verify({"scope": "edge.demo"}, 0, {challenge}, set()),
@@ -285,6 +349,7 @@ def bit_vectors() -> dict:
         },
         {
             "case": "weak_stamp",
+            "input": {"stamp": weak_stamp, "minimum": 9, "known": [_hex(challenge)], "used": []},
             **_refusal(
                 "weak_stamp",
                 lambda: verify(weak_stamp, 9, {challenge}, set()),
@@ -292,6 +357,7 @@ def bit_vectors() -> dict:
         },
         {
             "case": "stamp_mismatch",
+            "input": {"stamp": mismatch_stamp, "minimum": 12, "known": [_hex(challenge)], "used": []},
             **_refusal(
                 "stamp_mismatch",
                 lambda: verify(mismatch_stamp, 12, {challenge}, set()),
@@ -299,6 +365,7 @@ def bit_vectors() -> dict:
         },
         {
             "case": "stale_challenge",
+            "input": {"stamp": stale_stamp, "minimum": 0, "known": [_hex(challenge)], "used": []},
             **_refusal(
                 "stale_challenge",
                 lambda: verify(stale_stamp, 0, {challenge}, set()),
@@ -306,6 +373,13 @@ def bit_vectors() -> dict:
         },
         {
             "case": "stamp_mismatch_scope",
+            "input": {
+                "stamp": minted[0],
+                "minimum": 0,
+                "known": [_hex(challenge)],
+                "used": [],
+                "expected_scope": "edge.other",
+            },
             **_refusal(
                 "stamp_mismatch",
                 lambda: verify(
@@ -315,6 +389,13 @@ def bit_vectors() -> dict:
         },
         {
             "case": "stamp_mismatch_payload",
+            "input": {
+                "stamp": minted[0],
+                "minimum": 0,
+                "known": [_hex(challenge)],
+                "used": [],
+                "expected_payload": _hex(bytes(32)),
+            },
             **_refusal(
                 "stamp_mismatch",
                 lambda: verify(
@@ -687,17 +768,20 @@ def netmap_vectors() -> dict:
 
 def render_all() -> dict[Path, bytes]:
     datasets = {
+        "blake3": blake3_vectors(),
         "git-1": git_vectors(),
         "bit-1": bit_vectors(),
         "port-1": port_vectors(),
         "netmap-1": netmap_vectors(),
     }
-    return {
+    output = {
         ROOT / "vectors" / name / "vectors.json": (
             json.dumps(data, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
         ).encode("utf-8")
         for name, data in datasets.items()
     }
+    output.update(transcript1.render_fixtures(ROOT / "vectors" / "transcript-1"))
+    return output
 
 
 def write_all() -> None:

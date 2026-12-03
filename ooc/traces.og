@@ -6,7 +6,7 @@ domain: catalog|trace|merkle
 scope: all
 catalogue-version: 2
 governs: docs/follow-agent-contract.md
-checksum: sha256:f26d2e39d43b191f1a4ae4a8c9c9ed29eb9829b356f13c0fae30c1d3c3ec2b31
+checksum: sha256:59849c8b2461e133de18b20e67396743acb49bb9eb03d44a49b9c20509e8a422
 ::end
 
 ::schema
@@ -27,6 +27,7 @@ git-1 | stage | all | 0.99 | blake3, merkle-crdt, git-1, rank, join, vectors
 bit-1 | stage | all | 0.99 | hashcash, edge-stamp, bit-1, challenge, work
 port-1 | stage | all | 0.99 | flat-edge, web1, q30-replay, receiver-pin, port1, trust-cone
 netmap-1 | stage | all | 0.99 | netmap, mirror, blind-relay, via-groups, grant-lattice, tka-split
+transcript-1 | stage | all | 0.99 | git1-transcript, append, refuse, sync, convergence, audit
 stop | assertion | all | 1.00 | endpoint, halt, sufficient
 __changelog | meta | all | 1.00 | changes, version
 ::end
@@ -181,6 +182,31 @@ Key-free mirror/blind-relay projection, distinct-origin via verification, and bo
 ->[:requires] systems/netmap-1.md
 ->[:requires] vectors/netmap-1/schema.json
 ->[:requires] vectors/netmap-1/vectors.json
+->[:precedes] transcript-1
+::end
+::end
+
+::node [id=transcript-1 type=stage confidence=0.99 scope=all updated=2026-12-03]
+::dense
+git1-transcript|append|refuse|sync|mirror-convergence
+::end
+::full
+Canonical append and synchronization audit transcript. Endpoint is systems/transcript-1.md.
+::end
+::edges
+->[:requires] systems/transcript-1.md
+->[:requires] vectors/transcript-1/schema.json
+->[:requires] vectors/transcript-1/valid.json
+->[:requires] vectors/transcript-1/negative-wrong-previous-root.json
+->[:requires] vectors/transcript-1/negative-wrong-root.json
+->[:requires] vectors/transcript-1/negative-wrong-step.json
+->[:requires] vectors/transcript-1/negative-payload-mismatch.json
+->[:requires] vectors/transcript-1/negative-reused-challenge.json
+->[:requires] vectors/transcript-1/negative-weak-stamp.json
+->[:requires] vectors/transcript-1/negative-wrong-sync-root.json
+->[:requires] vectors/transcript-1/negative-not-converged.json
+->[:requires] vectors/transcript-1/negative-wrong-refuse-code.json
+->[:requires] vectors/transcript-1/expected.json
 ->[:precedes] stop
 ::end
 ::end
@@ -204,5 +230,6 @@ on-fail: ->[:escalate] minimum
 2026-12-01|added|node [dah-2]|join-semilattice::DAH schema, %og-dah/1 vectors, and CRITIC_VKEY registry (WET-162)
 2026-12-03|added|nodes [git-1, bit-1, port-1]|versioned git, edge Hashcash, and receiver-pinned port specs (WET-171)
 2026-12-03|added|node [netmap-1]|key-free netmap projection, distributive grant lattice, and P==NP hardening
+2026-12-03|added|node [transcript-1]|git1-transcript/1 schema, reference auditor, and convergence vectors
 ::end
 ::end

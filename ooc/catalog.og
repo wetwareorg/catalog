@@ -1,12 +1,12 @@
 ::meta
 title: Catalog traversal index
 version: 2
-updated: 2026-12-01
+updated: 2026-12-03
 domain: catalog|orchestration
 scope: all
 catalogue-version: 2
 governs: docs/follow-agent-contract.md
-checksum: sha256:8d7da45f4b2e1512e214aee1fc56a3bc973509e6d0be9508ea07dab83697949f
+checksum: sha256:0d81a81a3771e94e6ab14abef03541fc74823c16c3f5f6a7cca4486adf37c69f
 ::end
 
 ::schema
@@ -26,7 +26,7 @@ propose | route | all | 0.97 | propose, intake, proposals, pmid, triple
 falsify | route | all | 0.99 | falsify, attack, predicate, survivor, swarm
 organize | route | all | 0.95 | organize, template, swarm, test-time
 router | route | all | 0.99 | navigate, route, initialization, minimum-read
-traces | route | all | 0.95 | trace, act, merkle, halt, seal, og-root, dah-2, git-1, bit-1, port-1
+traces | route | all | 0.95 | trace, act, merkle, halt, seal, og-root, dah-2, git-1, bit-1, port-1, netmap-1, transcript-1
 design | route | all | 0.95 | design, campaign, epitope, calibrate, bench, sink
 oracle-open | assertion | all | 1.00 | predicate-16, not-discharged, paper
 oracle-admit | assertion | orchestrator | 1.00 | human, admission, study-type, graph.json
@@ -143,12 +143,12 @@ Open ooc/falsify.og. Endpoint is docs/falsify.md.
 ::end
 ::end
 
-::node [id=traces type=route confidence=0.95 scope=all updated=2026-11-09]
+::node [id=traces type=route confidence=0.95 scope=all updated=2026-12-03]
 ::dense
 trace|act-log|merkle|not-discharged
 ::end
 ::full
-Open ooc/traces.og. Endpoint is systems/record-traces.md. The seal stage names systems/seal-og.md.
+Open ooc/traces.og. Endpoint is systems/record-traces.md. The seal stage names systems/seal-og.md; transcript-1 audits git/1 mirror histories.
 ::end
 ::edges
 ->[:requires] ooc/traces.og
@@ -228,5 +228,6 @@ Open docs/read-repository.md. Stop at the first sufficient row.
 2026-11-09|updated|node [traces]|seal stage for the context-tree root
 2026-11-09|added|node [organize]|organization template route
 2026-12-01|updated|node [traces]|dah-2 join-semilattice::DAH spec and golden vectors (WET-162)
+2026-12-03|updated|node [traces]|git1-transcript/1 schema, references, and convergence vectors
 ::end
 ::end

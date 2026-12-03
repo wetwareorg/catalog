@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "git1-transcript/1",
+  "type": "object",
+  "properties": {
+    "format": { "const": "git1-transcript/1" },
+    "catalog": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 40,
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9_.:/-]{1,64}(?![\\s\\S])$"
+    },
+    "min_bits": { "type": "integer", "minimum": 0, "maximum": 255 },
+    "mirrors": {
+      "type": "object",
+      "minProperties": 2,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Z][A-Za-z0-9_-]{0,63}(?![\\s\\S])$"
+      },
+      "patternProperties": {
+        "^[A-Z][A-Za-z0-9_-]{0,63}$": { "$ref": "#/$defs/hex32" }
+      },
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/append" },
+          { "$ref": "#/$defs/sync" },
+          { "$ref": "#/$defs/refuse" }
+        ]
+      }
+    }
+  },
+  "required": ["format", "catalog", "scope", "min_bits", "mirrors", "events"],
+  "additionalProperties": false,
+  "$defs": {
+    "hex32": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "vertex": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:/-]{1,128}(?![\\s\\S])$"
+        },
+        "rank": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
+        "payload": { "$ref": "#/$defs/hex32" },
+        "vid": { "$ref": "#/$defs/hex32" }
+      },
+      "required": ["id", "rank", "payload", "vid"],
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "vid": { "$ref": "#/$defs/hex32" },
+        "rank": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 }
+      },
+      "required": ["vid", "rank"],
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "properties": {
+        "eid": { "$ref": "#/$defs/hex32" },
+        "label": { "type": "string" },
+        "proof": { "$ref": "#/$defs/hex32" },
+        "src": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "tgt": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/reference" }
+        }
+      },
+      "required": ["eid", "label", "proof", "src", "tgt"],
+      "additionalProperties": false
+    },
+    "graph": {
+      "type": "object",
+      "properties": {
+        "vertices": { "type": "array", "items": { "$ref": "#/$defs/vertex" } },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } }
+      },
+      "required": ["vertices", "edges"],
+      "additionalProperties": false
+    },
+    "stamp": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9_.:/-]{1,64}(?![\\s\\S])$"
+        },
+        "payload": { "$ref": "#/$defs/hex32" },
+        "challenge": { "$ref": "#/$defs/hex32" },
+        "counter": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
+        "bits": { "type": "integer", "minimum": 0, "maximum": 255 }
+      },
+      "required": ["scope", "payload", "challenge", "counter", "bits"],
+      "additionalProperties": false
+    },
+    "append": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "append" },
+        "mirror": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "challenge": { "$ref": "#/$defs/hex32" },
+        "stamp": { "$ref": "#/$defs/stamp" },
+        "delta": { "$ref": "#/$defs/graph" },
+        "previous_root": { "$ref": "#/$defs/hex32" },
+        "delta_root": { "$ref": "#/$defs/hex32" },
+        "root": { "$ref": "#/$defs/hex32" },
+        "step": {
+          "type": "string",
+          "minLength": 216,
+          "maxLength": 216,
+          "pattern": "^67697431[0-9a-f]{208}$"
+        }
+      },
+      "required": ["kind", "mirror", "challenge", "stamp", "delta", "previous_root", "delta_root", "root", "step"],
+      "additionalProperties": false
+    },
+    "sync": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "sync" },
+        "from": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "to": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "previous_root": { "$ref": "#/$defs/hex32" },
+        "root": { "$ref": "#/$defs/hex32" }
+      },
+      "required": ["kind", "from", "to", "previous_root", "root"],
+      "additionalProperties": false
+    },
+    "refuse_edge": {
+      "type": "object",
+      "properties": {
+        "eid": { "$ref": "#/$defs/hex32" },
+        "label": { "type": "string" },
+        "proof": { "$ref": "#/$defs/hex32" },
+        "src": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "tgt": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference" }
+        }
+      },
+      "required": ["eid", "label", "proof", "src", "tgt"],
+      "additionalProperties": false
+    },
+    "refuse_graph": {
+      "type": "object",
+      "properties": {
+        "vertices": { "type": "array", "items": { "$ref": "#/$defs/vertex" } },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/refuse_edge" } }
+      },
+      "required": ["vertices", "edges"],
+      "additionalProperties": false
+    },
+    "refuse": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "refuse" },
+        "mirror": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "code": {
+          "enum": [
+            "stale_challenge", "weak_stamp", "stamp_mismatch", "bad_stamp",
+            "root_mismatch", "bad_head",
+            "rank_violation", "empty_sources", "empty_targets", "unknown_vertex",
+            "unsorted_or_dup", "rank_mismatch", "collision"
+          ]
+        },
+        "challenge": { "$ref": "#/$defs/hex32" },
+        "stamp": { "$ref": "#/$defs/stamp" },
+        "delta": { "$ref": "#/$defs/refuse_graph" },
+        "previous_root": { "$ref": "#/$defs/hex32" },
+        "delta_root": { "$ref": "#/$defs/hex32" },
+        "root": { "$ref": "#/$defs/hex32" },
+        "step": {
+          "type": "string",
+          "minLength": 216,
+          "maxLength": 216,
+          "pattern": "^67697431[0-9a-f]{208}$"
+        }
+      },
+      "required": ["kind", "mirror", "code", "challenge", "stamp", "delta", "previous_root", "delta_root", "root", "step"],
+      "additionalProperties": false
+    }
+  }
+}

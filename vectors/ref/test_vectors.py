@@ -5,6 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from blake3 import blake3
+
 try:
     import jsonschema
 except ImportError:
@@ -17,9 +19,43 @@ import gen
 import git1
 import netmap1
 import port1
+import transcript1
 
 
 class GoldenVectors(unittest.TestCase):
+    def test_blake3_official_length_vectors(self) -> None:
+        vector = json.loads((gen.ROOT / "vectors/blake3/vectors.json").read_text())
+        for item in vector["vectors"]:
+            with self.subTest(length=item["length"]):
+                data = bytes(index % 251 for index in range(item["length"]))
+                self.assertEqual(blake3(data).hexdigest(), item["digest"])
+
+    def test_transcript_reference_fixtures(self) -> None:
+        fixture_dir = gen.ROOT / "vectors/transcript-1"
+        valid_path = fixture_dir / "valid.json"
+        transcript1.audit_file(valid_path)
+        expected = json.loads((fixture_dir / "expected.json").read_text())
+        for name, code in expected.items():
+            with self.subTest(fixture=name):
+                with self.assertRaises(transcript1.AuditError) as error:
+                    transcript1.audit_file(fixture_dir / name)
+                self.assertEqual(error.exception.code, code)
+
+    def test_transcript_schema_is_closed(self) -> None:
+        schema = json.loads(
+            (gen.ROOT / "vectors/transcript-1/schema.json").read_text()
+        )
+        self.assertIs(schema["additionalProperties"], False)
+        for definition in schema["$defs"].values():
+            if definition.get("type") == "object":
+                self.assertIs(definition["additionalProperties"], False)
+        if jsonschema is not None:
+            validator = jsonschema.Draft202012Validator(schema)
+            directory = gen.ROOT / "vectors/transcript-1"
+            for path in (directory / "valid.json", *directory.glob("negative-*.json")):
+                with self.subTest(fixture=path.name):
+                    self.assertTrue(validator.is_valid(json.loads(path.read_text())))
+
     def test_wire_schemas_are_closed_json_objects(self) -> None:
         for name in ("git-1", "bit-1", "port-1", "netmap-1"):
             with self.subTest(system=name):
@@ -264,6 +300,36 @@ class GoldenVectors(unittest.TestCase):
         with self.assertRaises(netmap1.Refusal) as ctx:
             registry.advertise_candidate("00" * 32, b"x" * (netmap1.MAX_PIN_BYTES + 1))
         self.assertEqual(ctx.exception.code, "too_large")
+
+    def test_transcript_review_regressions(self) -> None:
+        # Bug #5: non-list vertices/edges must be rejected as malformed.
+        with self.assertRaises(ValueError):
+            transcript1.graph_from_json({"vertices": {}, "edges": []})
+        with self.assertRaises(ValueError):
+            transcript1.graph_from_json({"vertices": [], "edges": ""})
+
+        # Bug #3: valid append recorded as refuse with code=None must fail audit.
+        valid = json.loads((gen.ROOT / "vectors/transcript-1/valid.json").read_text())
+        forged = json.loads(json.dumps(valid))
+        forged["events"][0]["kind"] = "refuse"
+        forged["events"][0]["code"] = None
+        with self.assertRaises(transcript1.AuditError):
+            transcript1.audit(forged)
+
+        # Bug #4: schema allows root_mismatch/bad_head codes and empty endpoints in refused deltas.
+        schema = json.loads((gen.ROOT / "vectors/transcript-1/schema.json").read_text())
+        refuse_codes = set(schema["$defs"]["refuse"]["properties"]["code"]["enum"])
+        self.assertTrue({"root_mismatch", "bad_head"}.issubset(refuse_codes))
+        if jsonschema is not None:
+            sample = json.loads(json.dumps(valid))
+            v = git1.Vertex("r0", 0, bytes(32))
+            bad_edge = git1.Edge("empty", (), (git1.Ref(v.vid(), 0),), bytes(32))
+            bad_refuse = json.loads(json.dumps(sample["events"][0]))
+            bad_refuse["kind"] = "refuse"
+            bad_refuse["code"] = "empty_sources"
+            bad_refuse["delta"] = transcript1.graph_json(git1.Graph((v,), (bad_edge,)))
+            sample["events"].append(bad_refuse)
+            jsonschema.Draft202012Validator(schema).validate(sample)
 
 
 if __name__ == "__main__":

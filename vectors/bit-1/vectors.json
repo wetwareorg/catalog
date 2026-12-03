@@ -43,27 +43,109 @@
   "refusals": [
     {
       "case": "bad_stamp",
-      "code": "bad_stamp"
+      "code": "bad_stamp",
+      "input": {
+        "known": [
+          "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+        ],
+        "minimum": 0,
+        "stamp": {
+          "scope": "edge.demo"
+        },
+        "used": []
+      }
     },
     {
       "case": "weak_stamp",
-      "code": "weak_stamp"
+      "code": "weak_stamp",
+      "input": {
+        "known": [
+          "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+        ],
+        "minimum": 9,
+        "stamp": {
+          "bits": 8,
+          "challenge": "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0",
+          "counter": 844,
+          "payload": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "scope": "edge.demo"
+        },
+        "used": []
+      }
     },
     {
       "case": "stamp_mismatch",
-      "code": "stamp_mismatch"
+      "code": "stamp_mismatch",
+      "input": {
+        "known": [
+          "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+        ],
+        "minimum": 12,
+        "stamp": {
+          "bits": 12,
+          "challenge": "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0",
+          "counter": 5646,
+          "payload": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "scope": "edge.demo"
+        },
+        "used": []
+      }
     },
     {
       "case": "stale_challenge",
-      "code": "stale_challenge"
+      "code": "stale_challenge",
+      "input": {
+        "known": [
+          "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+        ],
+        "minimum": 0,
+        "stamp": {
+          "bits": 0,
+          "challenge": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "counter": 0,
+          "payload": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "scope": "edge.demo"
+        },
+        "used": []
+      }
     },
     {
       "case": "stamp_mismatch_scope",
-      "code": "stamp_mismatch"
+      "code": "stamp_mismatch",
+      "input": {
+        "expected_scope": "edge.other",
+        "known": [
+          "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+        ],
+        "minimum": 0,
+        "stamp": {
+          "bits": 0,
+          "challenge": "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0",
+          "counter": 0,
+          "payload": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "scope": "edge.demo"
+        },
+        "used": []
+      }
     },
     {
       "case": "stamp_mismatch_payload",
-      "code": "stamp_mismatch"
+      "code": "stamp_mismatch",
+      "input": {
+        "expected_payload": "0000000000000000000000000000000000000000000000000000000000000000",
+        "known": [
+          "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0"
+        ],
+        "minimum": 0,
+        "stamp": {
+          "bits": 0,
+          "challenge": "f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0",
+          "counter": 0,
+          "payload": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "scope": "edge.demo"
+        },
+        "used": []
+      }
     }
   ]
 }
