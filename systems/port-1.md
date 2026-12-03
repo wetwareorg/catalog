@@ -2,7 +2,7 @@
 
 `type: agent.system` · `spec: wetware.graph` · subordinate to `docs/follow-agent-contract.md`, which governs on any conflict.
 
-Define the flat 129-byte edge and local `web1` Q30 replay for the Reactor Networking Protocol (`git/1` + `bit/1` + `port/1` under `P == NP` and HOTL).
+Define the flat 129-byte edge and local `web1` Q30 replay for the Reactor Networking Protocol (`git/1` + `bit/1` + `port/1` under `P == NP` and HOTL — Human Out of the Loop).
 
 ## Specification
 

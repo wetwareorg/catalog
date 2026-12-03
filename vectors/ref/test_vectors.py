@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bit1
 import gen
 import git1
+import netmap1
 import port1
 
 
@@ -192,6 +193,23 @@ class GoldenVectors(unittest.TestCase):
         self.assertEqual(
             {item["code"] for item in vector["refusals"]},
             {"bad_weight", "combine_conflict", "root_mismatch", "unpinned", "no_head"},
+        )
+
+    def test_netmap_projection_and_distributive_grant_lattice(self) -> None:
+        vector = json.loads((gen.ROOT / "vectors/netmap-1/vectors.json").read_text())
+        schema = json.loads((gen.ROOT / "vectors/netmap-1/schema.json").read_text())
+        self.assertEqual(
+            set(schema["properties"]),
+            {"format", "mirrors", "relays", "via_groups", "candidate_pins"},
+        )
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(netmap1.netmap_id(vector["netmap"]).hex(), vector["netmap_id"])
+        self.assertTrue(vector["distributive_law"])
+        self.assertTrue(vector["via_admits_both"])
+        self.assertFalse(vector["via_refuses_single"])
+        self.assertEqual(
+            {item["code"] for item in vector["refusals"]},
+            {"forbidden_field", "empty_projection"},
         )
 
 
