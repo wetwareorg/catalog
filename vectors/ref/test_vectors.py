@@ -148,11 +148,16 @@ class GoldenVectors(unittest.TestCase):
 
     def test_port_edges_union_join_heads_and_refusals(self) -> None:
         vector = json.loads((gen.ROOT / "vectors/port-1/vectors.json").read_text())
+        port_schema = json.loads((gen.ROOT / "vectors/port-1/schema.json").read_text())
+        self.assertEqual(
+            set(port_schema["properties"]),
+            {"src", "dst", "out", "iface", "combine"},
+        )
         self.assertEqual(len(bytes.fromhex(vector["edge_bytes_hex"])), 129)
         for law in ("associative", "commutative", "idempotent"):
             self.assertTrue(vector["union_laws"][law])
-        for mode in ("cat", "max"):
-            rows = vector["levels_raw"][mode]
+        for mode, expected_combine in (("cat", port1.COMBINE_CAT), ("max", port1.COMBINE_MAX)):
+            src_rows = vector["src_levels_raw"][mode]
             wires = vector["edges"][mode]
             edges = [
                 port1.Edge(
@@ -164,12 +169,15 @@ class GoldenVectors(unittest.TestCase):
                 )
                 for wire in wires
             ]
-            levels = {
+            src_levels = {
                 bytes.fromhex(row["edge_id"]): bytes.fromhex(row["levels_hex"])
-                for row in rows
+                for row in src_rows
             }
             pins = {bytes.fromhex(vector["iface"]): bytes.fromhex(vector["pin_blob_hex"])}
-            head, joined = port1.join_cut(edges, levels, pins)
+            cone = {edge.src for edge in edges} if mode == "max" else None
+            head, joined = port1.replay_cut(
+                edges, src_levels, pins, expected_combine=expected_combine, trust_cone=cone
+            )
             self.assertEqual(head.hex(), vector["heads"][mode]["head"])
             self.assertEqual(joined.hex(), vector["heads"][mode]["levels_hex"])
         self.assertTrue(vector["matching_sender_weights"]["same_as_receiver_pin"])
@@ -183,7 +191,7 @@ class GoldenVectors(unittest.TestCase):
         )
         self.assertEqual(
             {item["code"] for item in vector["refusals"]},
-            {"combine_conflict", "root_mismatch", "no_head"},
+            {"bad_weight", "combine_conflict", "root_mismatch", "unpinned", "no_head"},
         )
 
 

@@ -91,7 +91,7 @@ For a key set S, `T(∅)` is 32 zero bytes, `T({k}) = b3("git-leaf/1\0" || k)`, 
 
 | Pin | Claim used here | Boundary |
 |---|---|---|
-| `~/work/wet171/DESIGN.md` | git/1 canonical byte formats and refusal codes | Authority for this version |
+| `vectors/git-1/schema.json` & `vectors/ref/git1.py` | git/1 canonical byte formats and refusal codes | Authority for this version |
 
 ## Falsification
 
