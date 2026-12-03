@@ -83,6 +83,12 @@ def git_vectors() -> dict:
 
     source_refs = tuple(sorted(refs[:2], key=lambda ref: ref.vid))
     unsorted = tuple(reversed(source_refs))
+    hidden_unsorted_edge = GitEdge(
+        "same-eid", unsorted, (refs[2],), zero
+    )
+    sorted_duplicate_edge = GitEdge(
+        "same-eid", source_refs, (refs[2],), zero
+    )
     d1_vertices = (Vertex("rank:a", 1, bytes.fromhex("a1" * 32)), Vertex("rank:b", 1, bytes.fromhex("b1" * 32)))
     d1_refs = tuple(Ref(vertex.vid(), vertex.rank) for vertex in d1_vertices)
     collision_digest = lambda _data: bytes.fromhex("cc" * 32)
@@ -129,6 +135,23 @@ def git_vectors() -> dict:
                 Graph(
                     tuple(vertices[:3]),
                     (GitEdge("unsorted", unsorted, (refs[2],), zero),),
+                ),
+            ),
+        },
+        {
+            "case": "D4_unsorted_duplicate_before_join",
+            "same_eid": hidden_unsorted_edge.eid() == sorted_duplicate_edge.eid(),
+            "input_eids": [
+                _hex(hidden_unsorted_edge.eid()),
+                _hex(sorted_duplicate_edge.eid()),
+            ],
+            "invalid_src": [_hex(ref.vid) for ref in hidden_unsorted_edge.src],
+            "valid_src": [_hex(ref.vid) for ref in sorted_duplicate_edge.src],
+            **_refusal(
+                "unsorted_or_dup",
+                lambda: join_validated(
+                    Graph(tuple(vertices[:3]), (hidden_unsorted_edge,)),
+                    Graph(edges=(sorted_duplicate_edge,)),
                 ),
             ),
         },

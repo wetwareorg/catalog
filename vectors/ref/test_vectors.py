@@ -53,6 +53,17 @@ class GoldenVectors(unittest.TestCase):
                 "collision",
             },
         )
+        hidden_duplicate = next(
+            item
+            for item in vector["refusals"]
+            if item["case"] == "D4_unsorted_duplicate_before_join"
+        )
+        self.assertTrue(hidden_duplicate["same_eid"])
+        self.assertEqual(
+            hidden_duplicate["input_eids"][0],
+            hidden_duplicate["input_eids"][1],
+        )
+        self.assertEqual(hidden_duplicate["code"], "unsorted_or_dup")
 
     def test_bit_stamps_verify_and_mint_minimal_counters(self) -> None:
         vector = json.loads((gen.ROOT / "vectors/bit-1/vectors.json").read_text())

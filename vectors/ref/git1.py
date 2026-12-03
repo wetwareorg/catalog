@@ -111,6 +111,18 @@ class Refusal(ValueError):
         self.code = code
 
 
+def _validate_edge_shapes(edges: Iterable[Edge]) -> None:
+    for edge in edges:
+        if not edge.src:
+            raise Refusal("empty_sources")
+        if not edge.tgt:
+            raise Refusal("empty_targets")
+        for refs in (edge.src, edge.tgt):
+            keys = [ref.vid for ref in refs]
+            if keys != sorted(keys) or len(set(keys)) != len(keys):
+                raise Refusal("unsorted_or_dup")
+
+
 def join(left: Graph, right: Graph, digest: Hash = b3) -> Graph:
     vertices: dict[bytes, Vertex] = {}
     for vertex in left.vertices + right.vertices:
@@ -137,15 +149,9 @@ def validate(graph: Graph, digest: Hash = b3) -> None:
             raise Refusal("collision")
         vertices[key] = vertex
 
+    _validate_edge_shapes(graph.edges)
+
     for edge in graph.edges:
-        if not edge.src:
-            raise Refusal("empty_sources")
-        if not edge.tgt:
-            raise Refusal("empty_targets")
-        for refs in (edge.src, edge.tgt):
-            keys = [ref.vid for ref in refs]
-            if keys != sorted(keys) or len(set(keys)) != len(keys):
-                raise Refusal("unsorted_or_dup")
         all_refs = edge.src + edge.tgt
         if any(ref.vid not in vertices for ref in all_refs):
             raise Refusal("unknown_vertex")
@@ -156,6 +162,8 @@ def validate(graph: Graph, digest: Hash = b3) -> None:
 
 
 def join_validated(left: Graph, delta: Graph, digest: Hash = b3) -> Graph:
+    _validate_edge_shapes(left.edges)
+    _validate_edge_shapes(delta.edges)
     result = join(left, delta, digest)
     validate(result, digest)
     return result
