@@ -1,0 +1,14 @@
+name = "catalog"
+version = "0.1.0"
+defaultTargets = ["Catalog", "crdt-audit", "msg-audit"]
+
+[[lean_lib]]
+name = "Catalog"
+
+[[lean_exe]]
+name = "crdt-audit"
+root = "CrdtAudit"
+
+[[lean_exe]]
+name = "msg-audit"
+root = "MsgAudit"

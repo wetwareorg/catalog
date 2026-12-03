@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import bit1
+import gen
+import git1
+import port1
+
+
+class GoldenVectors(unittest.TestCase):
+    def test_wire_schemas_are_closed_json_objects(self) -> None:
+        for name in ("git-1", "bit-1", "port-1"):
+            with self.subTest(system=name):
+                schema = json.loads(
+                    (gen.ROOT / "vectors" / name / "schema.json").read_text()
+                )
+                self.assertIs(schema["additionalProperties"], False)
+                for definition in schema.get("$defs", {}).values():
+                    if definition.get("type") == "object":
+                        self.assertIs(definition["additionalProperties"], False)
+
+    def test_regenerated_files_match_byte_for_byte(self) -> None:
+        for path, expected in gen.render_all().items():
+            with self.subTest(path=path):
+                self.assertEqual(path.read_bytes(), expected)
+
+    def test_git_vector_laws_and_step_size(self) -> None:
+        vector = json.loads((gen.ROOT / "vectors/git-1/vectors.json").read_text())
+        self.assertEqual(vector["step"]["length"], 108)
+        self.assertEqual(len(bytes.fromhex(vector["step"]["hex"])), 108)
+        self.assertEqual(vector["delta_prev_reference"]["delta_contains_previous_vertex"], False)
+        for law in ("associative", "commutative", "idempotent"):
+            self.assertTrue(vector["join_laws"][law])
+        self.assertEqual(
+            [item["key_count"] for item in vector["trie_roots"]],
+            [0, 1, 2, 5],
+        )
+        self.assertEqual(
+            {item["code"] for item in vector["refusals"]},
+            {
+                "rank_violation",
+                "empty_sources",
+                "empty_targets",
+                "unknown_vertex",
+                "unsorted_or_dup",
+                "rank_mismatch",
+                "collision",
+            },
+        )
+
+    def test_bit_stamps_verify_and_mint_minimal_counters(self) -> None:
+        vector = json.loads((gen.ROOT / "vectors/bit-1/vectors.json").read_text())
+        payload = bytes.fromhex(vector["payload"])
+        challenge = bytes.fromhex(vector["challenge"])
+        for item in vector["minted"]:
+            stamp = item["stamp"]
+            self.assertTrue(item["ok"])
+            self.assertIsNone(
+                bit1.verify(stamp, stamp["bits"], {challenge}, set())
+            )
+            self.assertEqual(
+                bit1.leading_zero_bits(bytes.fromhex(item["work"])),
+                bit1.leading_zero_bits(
+                    bit1.work("edge.demo", payload, challenge, stamp["counter"])
+                ),
+            )
+            if stamp["counter"] > 0:
+                self.assertLess(
+                    bit1.leading_zero_bits(
+                        bit1.work(
+                            "edge.demo", payload, challenge, stamp["counter"] - 1
+                        )
+                    ),
+                    stamp["bits"],
+                )
+        self.assertEqual(
+            {item["code"] for item in vector["refusals"]},
+            {"bad_stamp", "weak_stamp", "stamp_mismatch", "stale_challenge"},
+        )
+        used = set()
+        stamp = vector["minted"][0]["stamp"]
+        self.assertIsNone(bit1.verify(stamp, stamp["bits"], {challenge}, used))
+        self.assertEqual(
+            bit1.verify(stamp, stamp["bits"], {challenge}, used),
+            "stale_challenge",
+        )
+
+    def test_port_edges_union_join_heads_and_refusals(self) -> None:
+        vector = json.loads((gen.ROOT / "vectors/port-1/vectors.json").read_text())
+        self.assertEqual(len(bytes.fromhex(vector["edge_bytes_hex"])), 129)
+        for law in ("associative", "commutative", "idempotent"):
+            self.assertTrue(vector["union_laws"][law])
+        for mode in ("cat", "max"):
+            rows = vector["levels_raw"][mode]
+            wires = vector["edges"][mode]
+            edges = [
+                port1.Edge(
+                    bytes.fromhex(wire["src"]),
+                    bytes.fromhex(wire["dst"]),
+                    bytes.fromhex(wire["out"]),
+                    bytes.fromhex(wire["iface"]),
+                    wire["combine"],
+                )
+                for wire in wires
+            ]
+            levels = {
+                bytes.fromhex(row["edge_id"]): bytes.fromhex(row["levels_hex"])
+                for row in rows
+            }
+            pins = {bytes.fromhex(vector["iface"]): bytes.fromhex(vector["pin_blob_hex"])}
+            head, joined = port1.join_cut(edges, levels, pins)
+            self.assertEqual(head.hex(), vector["heads"][mode]["head"])
+            self.assertEqual(joined.hex(), vector["heads"][mode]["levels_hex"])
+        self.assertTrue(vector["matching_sender_weights"]["same_as_receiver_pin"])
+        self.assertEqual(
+            vector["matching_sender_weights"]["head"],
+            vector["heads"]["cat"]["head"],
+        )
+        self.assertEqual(
+            port1.sha256(bytes.fromhex(vector["pin_blob_hex"])).hex(),
+            vector["iface"],
+        )
+        self.assertEqual(
+            {item["code"] for item in vector["refusals"]},
+            {"combine_conflict", "root_mismatch", "no_head"},
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

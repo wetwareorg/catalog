@@ -6,7 +6,7 @@ domain: catalog|orchestration
 scope: all
 catalogue-version: 2
 governs: docs/follow-agent-contract.md
-checksum: sha256:6508745f89ff59bcb32064126bae7e51ff7208131f15304421f3d055a24566d8
+checksum: sha256:8d7da45f4b2e1512e214aee1fc56a3bc973509e6d0be9508ea07dab83697949f
 ::end
 
 ::schema
@@ -26,7 +26,7 @@ propose | route | all | 0.97 | propose, intake, proposals, pmid, triple
 falsify | route | all | 0.99 | falsify, attack, predicate, survivor, swarm
 organize | route | all | 0.95 | organize, template, swarm, test-time
 router | route | all | 0.99 | navigate, route, initialization, minimum-read
-traces | route | all | 0.95 | trace, act, merkle, halt, seal, og-root, dah-2
+traces | route | all | 0.95 | trace, act, merkle, halt, seal, og-root, dah-2, git-1, bit-1, port-1
 design | route | all | 0.95 | design, campaign, epitope, calibrate, bench, sink
 oracle-open | assertion | all | 1.00 | predicate-16, not-discharged, paper
 oracle-admit | assertion | orchestrator | 1.00 | human, admission, study-type, graph.json

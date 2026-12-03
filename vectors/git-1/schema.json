@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "git/1 wire objects",
+  "type": "object",
+  "properties": {
+    "id": {},
+    "rank": {},
+    "payload": {},
+    "vid": {},
+    "label": {},
+    "src": {},
+    "tgt": {},
+    "proof": {},
+    "bytes": {}
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/vertex" },
+    { "$ref": "#/$defs/reference" },
+    { "$ref": "#/$defs/edge" },
+    { "$ref": "#/$defs/step" }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "hex32": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "vertex": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_.:/-]{1,128}$" },
+        "rank": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
+        "payload": { "$ref": "#/$defs/hex32" }
+      },
+      "required": ["id", "rank", "payload"],
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "properties": {
+        "vid": { "$ref": "#/$defs/hex32" },
+        "rank": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 }
+      },
+      "required": ["vid", "rank"],
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "src": { "type": "array", "items": { "$ref": "#/$defs/reference" } },
+        "tgt": { "type": "array", "items": { "$ref": "#/$defs/reference" } },
+        "proof": { "$ref": "#/$defs/hex32" }
+      },
+      "required": ["label", "src", "tgt", "proof"],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "bytes": { "type": "string", "pattern": "^[0-9a-f]{216}$" }
+      },
+      "required": ["bytes"],
+      "additionalProperties": false
+    }
+  }
+}

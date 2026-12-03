@@ -4,6 +4,8 @@
 
 Freeze the canonical `join-semilattice::DAH` (`%og-dah/1`), the ordering-sensitive Observer World public commitment `O(x)` (`arXiv:2606.27139`), the `Galois Machine` traversal contract (`T(Galois…Shannon…Wolfram)`), and the `CRITIC_VKEY` registry for `helix: 2` and `Bases`.
 
+`%og-dah/1` is unchanged; [`git/1`](git-1.md) is its versioned successor.
+
 ## Specification
 
 ```json { type: notebook.cell }
@@ -25,6 +27,7 @@ Freeze the canonical `join-semilattice::DAH` (`%og-dah/1`), the ordering-sensiti
 
 ## Graph
 
+- → [git-1.md](git-1.md)
 - ← [seal-og.md](seal-og.md)
 - → [run-campaign.md](run-campaign.md)
 

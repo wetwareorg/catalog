@@ -1,12 +1,12 @@
 ::meta
 title: Traces route
-version: 2
-updated: 2026-12-01
+version: 3
+updated: 2026-12-03
 domain: catalog|trace|merkle
 scope: all
 catalogue-version: 2
 governs: docs/follow-agent-contract.md
-checksum: sha256:90d38fde4fdc8f70c71badc7f8ff93b47d4cee2af21f0597be6a3308266dbabf
+checksum: sha256:f547ebdbe389ca30ed50dd12b5fb2668c705f6e09756a6c66e9b614bec30b66e
 ::end
 
 ::schema
@@ -23,6 +23,9 @@ contract | stage | all | 1.00 | run, skill, oracle, fleet
 record-traces | stage | all | 0.95 | act, parent, hash, merkle, R1-R10
 seal | stage | all | 0.95 | og-root, merkle, context-tree, web3, rulebook
 dah-2 | stage | all | 0.99 | join-semilattice, dah, og-dah, observer, ox, sp1, vkey
+git-1 | stage | all | 0.99 | blake3, merkle-crdt, git-1, rank, join, vectors
+bit-1 | stage | all | 0.99 | hashcash, edge-stamp, bit-1, challenge, work
+port-1 | stage | all | 0.99 | flat-edge, shallow-interface, receiver-pin, port1, levels
 stop | assertion | all | 1.00 | endpoint, halt, sufficient
 __changelog | meta | all | 1.00 | changes, version
 ::end
@@ -111,12 +114,57 @@ The root is a commitment. It is not ciphertext and it admits no catalogue row.
 join-semilattice|dah|og-dah-1|ox-112b|sp1-rv32im|vkey-registry|WET-162
 ::end
 ::full
-Canonical join-semilattice::DAH schema, %og-dah/1 commitment, 112-byte O(x) codec, golden vectors, and CRITIC_VKEY registry. Endpoint is systems/dah-2.md.
+Unchanged %og-dah/1 commitment and 112-byte O(x) codec; git/1 is its versioned successor. Endpoint is systems/dah-2.md.
 ::end
 ::edges
 ->[:requires] systems/dah-2.md
 ->[:requires] vectors/dah-2/vectors.json
 ->[:requires] vectors/dah-2/vkeys.json
+->[:precedes] git-1
+::end
+::end
+
+::node [id=git-1 type=stage confidence=0.99 scope=all updated=2026-12-03]
+::dense
+blake3|merkle-crdt|versioned-dah|D1-D6|108-byte-step
+::end
+::full
+Versioned BLAKE3 Merkle-CRDT DAH and golden vectors. Endpoint is systems/git-1.md.
+::end
+::edges
+->[:requires] systems/git-1.md
+->[:requires] vectors/git-1/schema.json
+->[:requires] vectors/git-1/vectors.json
+->[:precedes] bit-1
+::end
+::end
+
+::node [id=bit-1 type=stage confidence=0.99 scope=all updated=2026-12-03]
+::dense
+hashcash|edge-only|single-use-challenge|mint|verify
+::end
+::full
+BLAKE3 Hashcash edge stamps with the ownership ban. Endpoint is systems/bit-1.md.
+::end
+::edges
+->[:requires] systems/bit-1.md
+->[:requires] vectors/bit-1/schema.json
+->[:requires] vectors/bit-1/vectors.json
+->[:precedes] port-1
+::end
+::end
+
+::node [id=port-1 type=stage confidence=0.99 scope=all updated=2026-12-03]
+::dense
+flat-edge|receiver-pinned|shallow-interface|union|cat|max
+::end
+::full
+Flat port edges and receiver-side level combination. Endpoint is systems/port-1.md.
+::end
+::edges
+->[:requires] systems/port-1.md
+->[:requires] vectors/port-1/schema.json
+->[:requires] vectors/port-1/vectors.json
 ->[:precedes] stop
 ::end
 ::end
@@ -138,5 +186,6 @@ on-fail: ->[:escalate] minimum
 2026-11-09|added|node [minimum]|traces route
 2026-11-09|added|node [seal]|context tree Merkle root
 2026-12-01|added|node [dah-2]|join-semilattice::DAH schema, %og-dah/1 vectors, and CRITIC_VKEY registry (WET-162)
+2026-12-03|added|nodes [git-1, bit-1, port-1]|versioned git, edge Hashcash, and receiver-pinned port specs (WET-171)
 ::end
 ::end
