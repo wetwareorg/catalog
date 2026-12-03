@@ -29,6 +29,13 @@ class GoldenVectors(unittest.TestCase):
                 for definition in schema.get("$defs", {}).values():
                     if definition.get("type") == "object":
                         self.assertIs(definition["additionalProperties"], False)
+        git_schema = json.loads(
+            (gen.ROOT / "vectors" / "git-1" / "schema.json").read_text()
+        )
+        for endpoint in ("src", "tgt"):
+            self.assertEqual(
+                git_schema["$defs"]["edge"]["properties"][endpoint]["minItems"], 1
+            )
 
     def test_variable_string_validators_reject_trailing_newlines(self) -> None:
         vertex = {"id": "x\n", "rank": 0, "payload": "00" * 32}

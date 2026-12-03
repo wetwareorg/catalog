@@ -55,8 +55,16 @@
       "type": "object",
       "properties": {
         "label": { "type": "string" },
-        "src": { "type": "array", "items": { "$ref": "#/$defs/reference" } },
-        "tgt": { "type": "array", "items": { "$ref": "#/$defs/reference" } },
+        "src": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/reference" }
+        },
+        "tgt": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/reference" }
+        },
         "proof": { "$ref": "#/$defs/hex32" }
       },
       "required": ["label", "src", "tgt", "proof"],
