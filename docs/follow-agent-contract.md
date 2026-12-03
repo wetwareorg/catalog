@@ -851,7 +851,7 @@ Merge valid `A`, `B` → `M`:
 - `version`: must be equal in both. Different versions → **refuse**, never coerce.
 - `pair` and `preclinical`: per dictionary, per binder and target, citations are the sorted deduplicated union. Never union across dictionaries.
 
-Re-serialise per §5. Commutative, associative, idempotent.
+Re-serialise per §5.
 
 ### 7. Read contract
 

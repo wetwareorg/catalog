@@ -513,7 +513,7 @@ On a head whose file is well formed:
 
 The head is a result when the file is well formed and R1 through R10 all hold. The checker prints `result` and the run, or `partial` and the first code. It does not print a fraction.
 
-Merge of workers is set union on `Id`. Identical bytes are one line. Union is associative, commutative, and idempotent because `Id` is `H` of the preimage.
+Merge of workers is set union on `Id`. Identical bytes are one line.
 
 ### 4. What a passing check does not decide
 
