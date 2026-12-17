@@ -35,6 +35,7 @@ Normative contract: [`docs/follow-agent-contract.md`](docs/follow-agent-contract
 | [`wetwareorg/popper`](https://github.com/wetwareorg/popper) | Autonomous HOTL (Human Out of the Loop) bounded charter and 1-bit verdict auto-research loop |
 | [`wetwareorg/procedure`](https://github.com/wetwareorg/procedure) | Local cell-side Thinking Reactor loop (`.pro`, axiom 9 specification-only output) |
 | [`wetwareorg/research`](https://github.com/wetwareorg/research) | Protocol doctrine, open problems, and executable falsification checks |
+| [`wetwareorg/verifier`](https://github.com/wetwareorg/verifier) | Horizontal deterministic CPU verifier: pinned-law consistency and trace replay over artifact roots (`verified` / `refuted` / closed refusal receipts); pins `Catalog.Membrane` (`netmap/1`) |
 
 ## Licence
 
